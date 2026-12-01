@@ -1,8 +1,8 @@
 const express = require("express");
 const path = require("path");
-const { sql, desc, gt, eq, and, ne, asc, like, inArray } = require("drizzle-orm");
+const { sql, desc, gt, eq, and, ne, asc, like, inArray, getTableColumns } = require("drizzle-orm");
 const db = require("./db");
-const { oeuvreTable, createurTable, franchiseTable, genreTable, oeuvreGenreTable } = require("./db/schema");
+const { oeuvreTable, createurTable, franchiseTable, genreTable, oeuvreGenreTable, suiviTable } = require("./db/schema");
 const seed = require("./db/seed");
 
 const app = express();
@@ -139,6 +139,72 @@ app.get("/api/catalogue", async (req, res) => {
     const genres = await db.select().from(genreTable).orderBy(asc(genreTable.nom));
 
     res.json({ oeuvres: oeuvres, genres: genres });
+});
+
+// Catalogue : toutes les oeuvres, avec les filtres choisis sur la page
+// Exemple : /api/catalogue?q=naruto&type=anime&genre=1&statut=terminé&tri=note
+app.get("/api/cataloguePerso", async (req, res) => {
+    const q = req.query.q;
+    const type = req.query.type;
+    const genre = req.query.genre;
+    const statut = req.query.statut;
+    const tri = req.query.tri;
+
+    // On ajoute une condition pour chaque filtre rempli
+    const conditions = [];
+    if (q) {
+        conditions.push(like(oeuvreTable.titre, "%" + q + "%")); // le titre contient le texte
+    }
+    if (type) {
+        conditions.push(eq(oeuvreTable.type, type));
+    }
+    if (statut === "en cours" || statut === "terminé") {
+        conditions.push(eq(oeuvreTable.statut, statut));
+    }
+    if (statut === "à commencer perso" || statut === "en cours perso" || statut === "terminéPerso") {
+        conditions.push(eq(suiviTable.statut_lecture, statut));
+    }
+    if (genre) {
+        // Les genres sont dans la table OeuvreGenre : on cherche d'abord les oeuvres qui ont ce genre
+        const liens = await db.select().from(oeuvreGenreTable).where(eq(oeuvreGenreTable.genre_id, Number(genre)));
+        const ids = [];
+        for (const lien of liens) {
+            ids.push(lien.oeuvre_id);
+        }
+        conditions.push(inArray(oeuvreTable.id, ids));
+    }
+
+    // Ordre d'affichage (par titre si rien n'est choisi)
+    let ordre = asc(oeuvreTable.titre);
+    if (tri === "note") {
+        ordre = desc(oeuvreTable.note_moyenne);
+    }
+    if (tri === "annee") {
+        ordre = desc(oeuvreTable.annee_sortie);
+    }
+    if (tri === "notePerso")
+    {
+        ordre = desc(suiviTable.note_perso);
+    }
+
+    const conditionsFavori = [].concat(conditions);
+    const conditionsAutre = [].concat(conditions);
+
+    conditionsFavori.push(eq(suiviTable.favori, true));
+    conditionsAutre.push(eq(suiviTable.favori, false));
+
+    // and(...conditions) = toutes les conditions doivent être vraies (sans condition = toutes les oeuvres)
+    const oeuvresFavori = await db.select(getTableColumns(oeuvreTable)).from(oeuvreTable).innerJoin(suiviTable, eq(suiviTable.oeuvre_id, oeuvreTable.id)).where(and(...conditionsFavori)).orderBy(ordre);
+
+    // and(...conditions) = toutes les conditions doivent être vraies (sans condition = toutes les oeuvres)
+    const oeuvresAutre = await db.select(getTableColumns(oeuvreTable)).from(oeuvreTable).innerJoin(suiviTable, eq(suiviTable.oeuvre_id, oeuvreTable.id)).where(and(...conditionsAutre)).orderBy(ordre);
+
+    // Tous les genres, pour remplir le menu de la page
+    const genres = await db.select().from(genreTable).orderBy(asc(genreTable.nom));
+
+    const suivi = await db.select().from(suiviTable);
+
+    res.json({ oeuvresFavori: oeuvresFavori, oeuvresAutre: oeuvresAutre, genres: genres , suivi: suivi});
 });
 
 // Une oeuvre avec son créateur, sa franchise, ses genres et les autres oeuvres de la même franchise

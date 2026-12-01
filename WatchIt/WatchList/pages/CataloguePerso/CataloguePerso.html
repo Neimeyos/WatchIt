@@ -3,11 +3,51 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>CataloguePerso</title>
+        <title>CataloguePerso - WatchIt</title>
         <link rel="stylesheet" href="/css/style.css" />
     </head>
     <body>
         <script src="/js/header.js"></script>
-        <h1>CataloguePerso</h1>
+
+        <h1>Catalogue Perso</h1>
+
+        <!-- Les filtres sont appliqués dès qu'on les change (voir /js/catalogue.js) -->
+        <form id="filtres" class="filtres">
+            <input type="search" id="recherche" name="q" placeholder="Rechercher un titre..." aria-label="Rechercher un titre" />
+
+            <select id="type" name="type" aria-label="Type">
+                <option value="">Tous les types</option>
+                <option value="anime">Anime</option>
+                <option value="manga">Manga</option>
+                <option value="manhwa">Manhwa</option>
+            </select>
+
+            <select id="genre" name="genre" aria-label="Genre">
+                <option value="">Tous les genres</option>
+            </select>
+
+            <select id="statut" name="statut" aria-label="Statut">
+                <option value="">Tous les statuts</option>
+                <option value="à commencer perso">A commencer (Perso)</option>
+                <option value="en cours perso">En cours (Perso)</option>
+                <option value="en cours">En cours</option>
+                <option value="terminéPerso">Terminé (Perso)</option>
+                <option value="terminé">Terminé</option>
+            </select>
+
+            <select id="tri" name="tri" aria-label="Trier par">
+                <option value="titre">Trier par titre</option>
+                <option value="note">Trier par note</option>
+                <option value="notePerso">Trier par note (Perso)</option>
+                <option value="annee">Trier par année</option>
+            </select>
+        </form>
+
+        <p id="compteurFavori" class="message">Chargement...</p>
+        <div id="resultatsFavori" class="grille"></div>
+        <p id="compteur" class="message">Chargement...</p>
+        <div id="resultats" class="grille"></div>
+
+        <script src="/js/cataloguePerso.js"></script>
     </body>
 </html>
