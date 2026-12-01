@@ -28,7 +28,7 @@ const oeuvreTable = sqliteTable("Oeuvre", {
     description: text("description"),
     image_url: text("image_url"),
     nb_total: integer("nb_total"), // null = série en cours, total pas encore connu
-    statut: text("statut"),        // "en cours" ou "terminé"
+    statut: text("statut"),        // "en cours" ou "terminé" 
     annee_sortie: integer("annee_sortie"),
     note_moyenne: real("note_moyenne"),
     a_consommer: integer("a_consommer").notNull().default(0), // Dans la rubrique urgence
