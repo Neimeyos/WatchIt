@@ -31,6 +31,7 @@ const oeuvreTable = sqliteTable("Oeuvre", {
     statut: text("statut"),        // "en cours" ou "terminé"
     annee_sortie: integer("annee_sortie"),
     note_moyenne: real("note_moyenne"),
+    a_consommer: integer("a_consommer").notNull().default(0), // Dans la rubrique urgence
     mis_en_avant: integer("mis_en_avant").notNull().default(0), // votes "À la une"
     // Pas de onDelete : on peut pas supprimer un créateur qui a encore des oeuvres
     createur_id: integer("createur_id").notNull().references(() => createurTable.id),
