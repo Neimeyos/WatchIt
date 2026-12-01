@@ -1,3 +1,4 @@
+// Config de drizzle-kit (création des migrations à partir de db/schema.js)
 require("dotenv").config();
 const { defineConfig } = require("drizzle-kit");
 

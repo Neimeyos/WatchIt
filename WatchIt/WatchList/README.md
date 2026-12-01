@@ -30,4 +30,5 @@ Les mots de passe sont stockés hachés (voir `services/motDePasse.js`, fonction
 ## API
 
 - `GET /api/accueil` : oeuvres "À la une" (lues dans la base).
-- `POST /api/oeuvres/:id/actualiser` : met à jour total, statut et note depuis Tenrai (et MangaUpdates pour le dernier chapitre d'un manga en cours). Si l'API ne répond pas, la base n'est pas modifiée.
+- `GET /api/catalogue` : oeuvres filtrées et triées, plus la liste des genres.
+- `GET /api/oeuvres/:id` : une oeuvre avec son créateur, sa franchise et ses genres.

@@ -38,3 +38,116 @@ body {
     color: #666;
     font-size: 0.85rem;
 }
+
+/* Header commun */
+.entete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #ddd;
+}
+
+.entete .logo {
+    font-size: 1.4rem;
+    font-weight: bold;
+    text-decoration: none;
+    color: inherit;
+}
+
+.entete nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.entete nav a {
+    text-decoration: none;
+    color: #444;
+}
+
+.entete nav a:hover,
+.entete nav a.actif {
+    color: #000;
+    font-weight: bold;
+}
+
+/* Un élément avec l'attribut hidden reste caché, même s'il a un display dans le CSS */
+[hidden] {
+    display: none !important;
+}
+
+/* Page Catalogue : barre de filtres */
+.filtres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.filtres input,
+.filtres select {
+    padding: 6px 8px;
+    font: inherit;
+}
+
+.filtres input {
+    flex: 1;
+    min-width: 200px;
+}
+
+/* Page d'une oeuvre */
+.fiche {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+
+.fiche > img {
+    width: 220px;
+    max-width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.fiche-infos {
+    flex: 1;
+    min-width: 240px;
+}
+
+.fiche-infos h1 {
+    margin: 0 0 4px;
+}
+
+.genres {
+    color: #666;
+    margin: 0 0 16px;
+}
+
+.details {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 16px;
+    margin: 0 0 16px;
+}
+
+.details dt {
+    color: #666;
+}
+
+.details dd {
+    margin: 0;
+}
+
+/* Majuscule sur la première lettre seulement ("manga" -> "Manga") */
+.details dd::first-letter {
+    text-transform: uppercase;
+}
+
+#description {
+    line-height: 1.5;
+}

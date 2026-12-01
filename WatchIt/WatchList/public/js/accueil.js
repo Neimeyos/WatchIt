@@ -12,7 +12,7 @@ async function chargerAccueil() {
         }
 
         for (const oeuvre of aLaUne) {
-            // On crée les éléments un par un (textContent) : un titre ne peut pas injecter de HTML.
+            // textContent et pas innerHTML : un titre peut pas injecter de HTML
             const carte = document.createElement("a");
             carte.className = "carte";
             carte.href = `/oeuvre?id=${oeuvre.id}`;

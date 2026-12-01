@@ -11,8 +11,8 @@ const {
 } = require("./schema");
 const { hacherMotDePasse } = require("../services/motDePasse");
 
-// La seed n'appelle aucune API : tout est écrit ici (données recopiées une fois depuis Tenrai).
-// Elle ne s'exécute que si la base est vide, donc pas de doublons si on relance le serveur.
+// Données de départ pour tester le site, écrites en dur.
+// Ne fait rien si la base a déjà des oeuvres.
 
 const createurs = [
     { id: 1, nom: "Eiichirō Oda", type: "auteur", pays: "Japon" },
@@ -46,88 +46,87 @@ const genres = [
     { id: 8, nom: "Horreur" },
 ];
 
-// mis_en_avant > 0 pour 4 oeuvres : ce sont elles qui apparaissent dans "À la une".
-// nb_total à null = total inconnu (série en cours) : One Piece et Tower of God (manhwa).
+// nb_total à null = série en cours, total pas encore connu
 const oeuvres = [
     {
-        id: 1, api_id: 13, type: "manga", titre: "One Piece",
+        id: 1, type: "manga", titre: "One Piece",
         description: "Gol D. Roger, le roi des pirates, révèle avant son exécution l'existence d'un immense trésor, le One Piece. Des années plus tard, Monkey D. Luffy prend la mer pour le trouver.",
         image_url: "https://cdn.myanimelist.net/images/manga/2/253146l.jpg",
         nb_total: null, statut: "en cours", annee_sortie: 1997, note_moyenne: 9.2, mis_en_avant: 5,
         createur_id: 1, franchise_id: 1,
     },
     {
-        id: 2, api_id: 21, type: "anime", titre: "One Piece",
+        id: 2, type: "anime", titre: "One Piece",
         description: "Monkey D. Luffy, un garçon au corps élastique, forme un équipage pour devenir le roi des pirates et trouver le One Piece.",
         image_url: "https://cdn.myanimelist.net/images/anime/1244/138851l.jpg",
         nb_total: null, statut: "en cours", annee_sortie: 1999, note_moyenne: 8.72, mis_en_avant: 3,
         createur_id: 6, franchise_id: 1,
     },
     {
-        id: 3, api_id: 11, type: "manga", titre: "Naruto",
+        id: 3, type: "manga", titre: "Naruto",
         description: "Rejeté par son village depuis sa naissance, Naruto Uzumaki s'entraîne sans relâche pour devenir Hokage et gagner le respect de tous.",
         image_url: "https://cdn.myanimelist.net/images/manga/3/249658l.jpg",
         nb_total: 700, statut: "terminé", annee_sortie: 1999, note_moyenne: 8.09, mis_en_avant: 4,
         createur_id: 2, franchise_id: 2,
     },
     {
-        id: 4, api_id: 20, type: "anime", titre: "Naruto",
+        id: 4, type: "anime", titre: "Naruto",
         description: "Douze ans après l'attaque du démon renard sur le village de Konoha, le jeune Naruto, qui porte la bête en lui, rêve de devenir le plus grand ninja.",
         image_url: "https://cdn.myanimelist.net/images/anime/1141/142503l.jpg",
         nb_total: 220, statut: "terminé", annee_sortie: 2002, note_moyenne: 8.03, mis_en_avant: 0,
         createur_id: 7, franchise_id: 2,
     },
     {
-        id: 5, api_id: 1735, type: "anime", titre: "Naruto Shippuden",
+        id: 5, type: "anime", titre: "Naruto Shippuden",
         description: "Deux ans et demi plus tard, Naruto revient à Konoha alors que l'organisation Akatsuki se rapproche de son but.",
         image_url: "https://cdn.myanimelist.net/images/anime/1565/111305l.jpg",
         nb_total: 500, statut: "terminé", annee_sortie: 2007, note_moyenne: 8.29, mis_en_avant: 0,
         createur_id: 7, franchise_id: 2,
     },
     {
-        id: 6, api_id: 23390, type: "manga", titre: "L'Attaque des Titans",
+        id: 6, type: "manga", titre: "L'Attaque des Titans",
         description: "Des géants dévoreurs d'hommes ont presque exterminé l'humanité. Les survivants vivent derrière des murs, jusqu'au jour où un Titan colossal les franchit.",
         image_url: "https://cdn.myanimelist.net/images/manga/2/37846l.jpg",
         nb_total: 141, statut: "terminé", annee_sortie: 2009, note_moyenne: 8.56, mis_en_avant: 2,
         createur_id: 3, franchise_id: 3,
     },
     {
-        id: 7, api_id: 16498, type: "anime", titre: "L'Attaque des Titans",
+        id: 7, type: "anime", titre: "L'Attaque des Titans",
         description: "Après la destruction de son village par les Titans, Eren Jäger jure de tous les éliminer et rejoint l'armée.",
         image_url: "https://cdn.myanimelist.net/images/anime/10/47347l.jpg",
         nb_total: 25, statut: "terminé", annee_sortie: 2013, note_moyenne: 8.58, mis_en_avant: 0,
         createur_id: 8, franchise_id: 3,
     },
     {
-        id: 8, api_id: 121496, type: "manhwa", titre: "Solo Leveling",
+        id: 8, type: "manhwa", titre: "Solo Leveling",
         description: "Des portails vers un monde de monstres sont apparus. Sung Jin-Woo, le chasseur le plus faible, reçoit un pouvoir unique : monter de niveau.",
         image_url: "https://cdn.myanimelist.net/images/manga/3/222295l.jpg",
         nb_total: 201, statut: "terminé", annee_sortie: 2018, note_moyenne: 8.54, mis_en_avant: 4,
         createur_id: 4, franchise_id: 4,
     },
     {
-        id: 9, api_id: 52299, type: "anime", titre: "Solo Leveling",
+        id: 9, type: "anime", titre: "Solo Leveling",
         description: "Après avoir survécu de justesse à un donjon mortel, Sung Jin-Woo découvre un mystérieux système qui le rend plus fort chaque jour.",
         image_url: "https://cdn.myanimelist.net/images/anime/1801/142390l.jpg",
         nb_total: 12, statut: "terminé", annee_sortie: 2024, note_moyenne: 8.12, mis_en_avant: 0,
         createur_id: 9, franchise_id: 4,
     },
     {
-        id: 10, api_id: 58567, type: "anime", titre: "Solo Leveling Saison 2 : Arise from the Shadow",
+        id: 10, type: "anime", titre: "Solo Leveling Saison 2 : Arise from the Shadow",
         description: "Jin-Woo devient de plus en plus puissant, mais garder ses pouvoirs secrets devient difficile face aux incidents qui se multiplient.",
         image_url: "https://cdn.myanimelist.net/images/anime/1448/147351l.jpg",
         nb_total: 13, statut: "terminé", annee_sortie: 2025, note_moyenne: 8.49, mis_en_avant: 0,
         createur_id: 9, franchise_id: 4,
     },
     {
-        id: 11, api_id: 122663, type: "manhwa", titre: "Tower of God",
+        id: 11, type: "manhwa", titre: "Tower of God",
         description: "Bam a toujours été seul jusqu'à sa rencontre avec Rachel. Quand elle entre dans la Tour, il la suit pour la retrouver.",
         image_url: "https://cdn.myanimelist.net/images/manga/2/223694l.jpg",
         nb_total: null, statut: "en cours", annee_sortie: 2010, note_moyenne: 8.33, mis_en_avant: 0,
         createur_id: 5, franchise_id: 5,
     },
     {
-        id: 12, api_id: 40221, type: "anime", titre: "Tower of God",
+        id: 12, type: "anime", titre: "Tower of God",
         description: "Bam pénètre dans la Tour et doit réussir une série d'épreuves dangereuses pour monter les étages et retrouver Rachel.",
         image_url: "https://cdn.myanimelist.net/images/anime/1702/106229l.jpg",
         nb_total: 13, statut: "terminé", annee_sortie: 2020, note_moyenne: 7.55, mis_en_avant: 0,
@@ -135,7 +134,7 @@ const oeuvres = [
     },
 ];
 
-// [oeuvre_id, [genre_ids]]
+// [id de l'oeuvre, [ids des genres]]
 const genresParOeuvre = [
     [1, [1, 2, 3, 5]], [2, [1, 2, 3, 5]],
     [3, [1, 2, 3, 5]], [4, [1, 2, 3, 5]], [5, [1, 2, 3, 4]],
@@ -144,7 +143,7 @@ const genresParOeuvre = [
     [11, [1, 2, 3, 4, 6]], [12, [1, 2, 3, 4, 6]],
 ];
 
-// Mot de passe commun des comptes de test : voir le README.
+// Comptes de test, tous avec ce mot de passe
 const MOT_DE_PASSE_TEST = "watchit123";
 const pseudos = ["luffy_fan", "hokage", "eren_j", "hunter_s", "bam25"];
 
@@ -174,13 +173,14 @@ async function seed() {
         return;
     }
 
-    // db.batch exécute tout d'un coup : si une insertion échoue, rien n'est enregistré.
-    // L'ordre compte à cause des clés étrangères.
+    // batch : si une insertion plante, rien n'est gardé.
+    // L'ordre compte à cause des clés étrangères (créateurs avant oeuvres, etc.)
     await db.batch([
         db.insert(createurTable).values(createurs),
         db.insert(franchiseTable).values(franchises),
         db.insert(genreTable).values(genres),
         db.insert(oeuvreTable).values(oeuvres),
+        // [1, [1, 2]] -> { oeuvre_id: 1, genre_id: 1 }, { oeuvre_id: 1, genre_id: 2 }
         db.insert(oeuvreGenreTable).values(
             genresParOeuvre.flatMap(([oeuvre_id, ids]) => ids.map((genre_id) => ({ oeuvre_id, genre_id })))
         ),
@@ -199,7 +199,7 @@ async function seed() {
         ),
     ]);
 
-    console.log("Seed terminée : 10 créateurs, 5 franchises, 8 genres, 12 oeuvres, 5 utilisateurs, 15 suivis.");
+    console.log("Seed terminé");
 }
 
 module.exports = seed;

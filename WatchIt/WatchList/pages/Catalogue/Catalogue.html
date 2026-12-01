@@ -2,9 +2,46 @@
 <html lang="fr">
     <head>
         <meta charset="UTF-8" />
-        <title>Catalogue</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Catalogue - WatchIt</title>
+        <link rel="stylesheet" href="/css/style.css" />
     </head>
     <body>
+        <script src="/js/header.js"></script>
+
         <h1>Catalogue</h1>
+
+        <!-- Les filtres sont appliqués dès qu'on les change (voir /js/catalogue.js) -->
+        <form id="filtres" class="filtres">
+            <input type="search" name="q" placeholder="Rechercher un titre..." aria-label="Rechercher un titre" />
+
+            <select name="type" aria-label="Type">
+                <option value="">Tous les types</option>
+                <option value="anime">Anime</option>
+                <option value="manga">Manga</option>
+                <option value="manhwa">Manhwa</option>
+            </select>
+
+            <select name="genre" aria-label="Genre">
+                <option value="">Tous les genres</option>
+            </select>
+
+            <select name="statut" aria-label="Statut">
+                <option value="">Tous les statuts</option>
+                <option value="en cours">En cours</option>
+                <option value="terminé">Terminé</option>
+            </select>
+
+            <select name="tri" aria-label="Trier par">
+                <option value="titre">Trier par titre</option>
+                <option value="note">Trier par note</option>
+                <option value="annee">Trier par année</option>
+            </select>
+        </form>
+
+        <p id="compteur" class="message">Chargement...</p>
+        <div id="resultats" class="grille"></div>
+
+        <script src="/js/catalogue.js"></script>
     </body>
 </html>

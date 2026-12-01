@@ -1,14 +1,13 @@
 const crypto = require("crypto");
 
-// scrypt est intégré à Node, pas besoin d'installer bcrypt
-
+// Renvoie "sel:hash". Le sel aléatoire fait que deux mots de passe identiques ont pas le même hash
 function hacherMotDePasse(motDePasse) {
     const sel = crypto.randomBytes(16).toString("hex");
     const hash = crypto.scryptSync(motDePasse, sel, 64).toString("hex");
     return `${sel}:${hash}`;
 }
 
-// À utiliser pour la connexion : renvoie true si le mot de passe correspond
+// Pour la connexion : rehache avec le même sel et compare (true si c'est le bon)
 function verifierMotDePasse(motDePasse, stocke) {
     const [sel, hash] = stocke.split(":");
     const essai = crypto.scryptSync(motDePasse, sel, 64);

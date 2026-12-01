@@ -2,9 +2,52 @@
 <html lang="fr">
     <head>
         <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Oeuvre</title>
+        <link rel="stylesheet" href="/css/style.css" />
     </head>
     <body>
-        <h1>Oeuvre</h1>
+        <script src="/js/header.js"></script>
+
+        <p id="message" class="message">Chargement...</p>
+
+        <!-- Caché tant que l'oeuvre n'est pas chargée (rempli par /js/oeuvre.js) -->
+        <article id="oeuvre" class="fiche" hidden>
+            <img id="image" alt="" />
+
+            <div class="fiche-infos">
+                <h1 id="titre"></h1>
+                <p id="genres" class="genres"></p>
+
+                <dl class="details">
+                    <dt>Type</dt>
+                    <dd id="type"></dd>
+                    <dt>Créateur</dt>
+                    <dd id="createur"></dd>
+                    <dt>Franchise</dt>
+                    <dd id="franchise"></dd>
+                    <dt>Année</dt>
+                    <dd id="annee"></dd>
+                    <dt>Statut</dt>
+                    <dd id="statut"></dd>
+                    <dt id="total-label">Total</dt>
+                    <dd id="total"></dd>
+                    <dt>Note moyenne</dt>
+                    <dd id="note"></dd>
+                </dl>
+            </div>
+        </article>
+
+        <section id="section-description" hidden>
+            <h2>Synopsis</h2>
+            <p id="description"></p>
+        </section>
+
+        <section id="section-franchise" hidden>
+            <h2>Dans la même franchise</h2>
+            <div id="meme-franchise" class="grille"></div>
+        </section>
+
+        <script src="/js/oeuvre.js"></script>
     </body>
 </html>
