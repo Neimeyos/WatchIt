@@ -13,26 +13,26 @@
 
         <!-- Les filtres sont appliqués dès qu'on les change (voir /js/catalogue.js) -->
         <form id="filtres" class="filtres">
-            <input type="search" name="q" placeholder="Rechercher un titre..." aria-label="Rechercher un titre" />
+            <input type="search" id="recherche" name="q" placeholder="Rechercher un titre..." aria-label="Rechercher un titre" />
 
-            <select name="type" aria-label="Type">
+            <select id="type" name="type" aria-label="Type">
                 <option value="">Tous les types</option>
                 <option value="anime">Anime</option>
                 <option value="manga">Manga</option>
                 <option value="manhwa">Manhwa</option>
             </select>
 
-            <select name="genre" aria-label="Genre">
+            <select id="genre" name="genre" aria-label="Genre">
                 <option value="">Tous les genres</option>
             </select>
 
-            <select name="statut" aria-label="Statut">
+            <select id="statut" name="statut" aria-label="Statut">
                 <option value="">Tous les statuts</option>
                 <option value="en cours">En cours</option>
                 <option value="terminé">Terminé</option>
             </select>
 
-            <select name="tri" aria-label="Trier par">
+            <select id="tri" name="tri" aria-label="Trier par">
                 <option value="titre">Trier par titre</option>
                 <option value="note">Trier par note</option>
                 <option value="annee">Trier par année</option>

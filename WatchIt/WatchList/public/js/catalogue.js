@@ -1,98 +1,101 @@
-// Les filtres sont recopiés dans l'adresse (/catalogue?type=anime...) pour pas les perdre au rechargement
+// Page Catalogue : affiche les oeuvres avec des filtres (recherche, type, genre, statut, tri)
 
-const form = document.getElementById("filtres");
+const champRecherche = document.getElementById("recherche");
+const choixType = document.getElementById("type");
+const choixGenre = document.getElementById("genre");
+const choixStatut = document.getElementById("statut");
+const choixTri = document.getElementById("tri");
+
 const compteur = document.getElementById("compteur");
 const resultats = document.getElementById("resultats");
-let genresCharges = false;
 
-function carte(oeuvre) {
-    const a = document.createElement("a");
-    a.className = "carte";
-    a.href = `/oeuvre?id=${oeuvre.id}`;
+// Crée la carte d'une oeuvre (image + titre + infos)
+function creerCarte(oeuvre) {
+    const carte = document.createElement("a");
+    carte.className = "carte";
+    carte.href = "/oeuvre?id=" + oeuvre.id;
 
-    const img = document.createElement("img");
-    img.src = oeuvre.image_url;
-    img.alt = oeuvre.titre;
+    const image = document.createElement("img");
+    image.src = oeuvre.image_url;
+    image.alt = oeuvre.titre;
 
     const titre = document.createElement("h3");
     titre.textContent = oeuvre.titre;
 
-    // "anime · 2013 · ★ 8.58", filter(Boolean) enlève les infos vides
+    // Exemple : "anime · 2013 · ★ 8.58" (on met l'année et la note seulement si on les a)
+    let texteInfos = oeuvre.type;
+    if (oeuvre.annee_sortie) {
+        texteInfos += " · " + oeuvre.annee_sortie;
+    }
+    if (oeuvre.note_moyenne) {
+        texteInfos += " · ★ " + oeuvre.note_moyenne;
+    }
     const infos = document.createElement("p");
-    const details = [oeuvre.type, oeuvre.annee_sortie, oeuvre.note_moyenne ? `★ ${oeuvre.note_moyenne}` : null];
-    infos.textContent = details.filter(Boolean).join(" · ");
+    infos.textContent = texteInfos;
 
-    a.append(img, titre, infos);
-    return a;
+    carte.append(image, titre, infos);
+    return carte;
 }
 
-// Remplit le menu des genres une seule fois, avec les genres envoyés par le serveur
+// Remplit le menu des genres (on le fait une seule fois, au premier chargement)
 function remplirGenres(genres) {
-    const select = form.elements.genre;
-    const choisi = new URLSearchParams(window.location.search).get("genre");
     for (const genre of genres) {
         const option = document.createElement("option");
         option.value = genre.id;
         option.textContent = genre.nom;
-        select.append(option);
+        choixGenre.append(option);
     }
-    if (choisi) select.value = choisi;
-    genresCharges = true;
 }
 
 async function chargerCatalogue() {
-    // Champs remplis du formulaire -> "q=naruto&type=anime..."
-    const params = new URLSearchParams();
-    for (const [nom, valeur] of new FormData(form)) {
-        if (valeur.trim()) params.set(nom, valeur.trim());
-    }
-    if (params.get("tri") === "titre") params.delete("tri");
-
-    // Au 1er chargement le menu des genres est encore vide, donc on prend le genre dans l'adresse
-    if (!genresCharges) {
-        const genre = new URLSearchParams(window.location.search).get("genre");
-        if (genre) params.set("genre", genre);
-    }
-
-    // Change l'adresse sans recharger la page
-    const recherche = params.toString();
-    history.replaceState(null, "", recherche ? `/catalogue?${recherche}` : "/catalogue");
+    // On met les filtres dans l'adresse : /api/catalogue?q=naruto&type=anime...
+    // encodeURIComponent sert à gérer les espaces et les accents
+    const url = "/api/catalogue"
+        + "?q=" + encodeURIComponent(champRecherche.value.trim())
+        + "&type=" + choixType.value
+        + "&genre=" + choixGenre.value
+        + "&statut=" + encodeURIComponent(choixStatut.value)
+        + "&tri=" + choixTri.value;
 
     try {
-        const rep = await fetch(`/api/catalogue?${recherche}`);
-        if (!rep.ok) throw new Error(rep.status);
-        const { oeuvres, genres } = await rep.json();
+        const reponse = await fetch(url);
+        const donnees = await reponse.json();
 
-        if (!genresCharges) remplirGenres(genres);
+        // Le menu a déjà l'option "Tous les genres", donc s'il n'y a qu'1 option il faut le remplir
+        if (choixGenre.options.length === 1) {
+            remplirGenres(donnees.genres);
+        }
 
+        // On vide les anciens résultats puis on ajoute les nouveaux
         resultats.innerHTML = "";
-        compteur.textContent = oeuvres.length === 0
-            ? "Aucune oeuvre ne correspond à ta recherche."
-            : `${oeuvres.length} oeuvre${oeuvres.length > 1 ? "s" : ""}`;
-        for (const oeuvre of oeuvres) resultats.append(carte(oeuvre));
+        for (const oeuvre of donnees.oeuvres) {
+            resultats.append(creerCarte(oeuvre));
+        }
+
+        // Texte au-dessus des résultats
+        const nombre = donnees.oeuvres.length;
+        if (nombre === 0) {
+            compteur.textContent = "Aucune oeuvre ne correspond à ta recherche.";
+        } else if (nombre === 1) {
+            compteur.textContent = "1 oeuvre";
+        } else {
+            compteur.textContent = nombre + " oeuvres";
+        }
     } catch (erreur) {
         compteur.textContent = "Impossible de charger le catalogue, réessaie plus tard.";
     }
 }
 
-// Remet les filtres de l'adresse dans le formulaire (sauf genre, géré par remplirGenres)
-for (const [nom, valeur] of new URLSearchParams(window.location.search)) {
-    if (form.elements[nom] && nom !== "genre") form.elements[nom].value = valeur;
-}
+// On recharge la liste dès qu'on tape une lettre ou qu'on change un filtre
+champRecherche.addEventListener("input", chargerCatalogue);
+choixType.addEventListener("change", chargerCatalogue);
+choixGenre.addEventListener("change", chargerCatalogue);
+choixStatut.addEventListener("change", chargerCatalogue);
+choixTri.addEventListener("change", chargerCatalogue);
 
-form.addEventListener("change", chargerCatalogue);
-
-// On attend 300 ms après la dernière lettre tapée, pour pas faire une requête par lettre
-let minuteur;
-form.elements.q.addEventListener("input", () => {
-    clearTimeout(minuteur);
-    minuteur = setTimeout(chargerCatalogue, 300);
-});
-
-// Empêche Entrée de recharger la page
-form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    chargerCatalogue();
+// Empêche la touche Entrée de recharger la page
+document.getElementById("filtres").addEventListener("submit", function (evenement) {
+    evenement.preventDefault();
 });
 
 chargerCatalogue();

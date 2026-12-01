@@ -1,4 +1,3 @@
-const { count } = require("drizzle-orm");
 const db = require("./index");
 const {
     createurTable,
@@ -167,36 +166,57 @@ const suivis = [
 ];
 
 async function seed() {
-    const [{ n }] = await db.select({ n: count() }).from(oeuvreTable);
-    if (n > 0) {
+    // Si la base a déjà des oeuvres, on ne fait rien
+    const dejaLa = await db.select().from(oeuvreTable);
+    if (dejaLa.length > 0) {
         console.log("Seed : la base contient déjà des données, rien à faire.");
         return;
     }
 
-    // batch : si une insertion plante, rien n'est gardé.
-    // L'ordre compte à cause des clés étrangères (créateurs avant oeuvres, etc.)
+    // Les liens oeuvre <-> genre : [1, [1, 2]] devient { oeuvre_id: 1, genre_id: 1 } et { oeuvre_id: 1, genre_id: 2 }
+    const liensGenres = [];
+    for (const ligne of genresParOeuvre) {
+        const oeuvreId = ligne[0];
+        const genreIds = ligne[1];
+        for (const genreId of genreIds) {
+            liensGenres.push({ oeuvre_id: oeuvreId, genre_id: genreId });
+        }
+    }
+
+    // Les comptes de test (le mot de passe est haché avant d'aller dans la base)
+    const utilisateurs = [];
+    for (let i = 0; i < pseudos.length; i++) {
+        utilisateurs.push({
+            id: i + 1,
+            pseudo: pseudos[i],
+            email: pseudos[i] + "@example.com",
+            mot_de_passe: hacherMotDePasse(MOT_DE_PASSE_TEST),
+        });
+    }
+
+    // Les suivis : on transforme chaque ligne du tableau en objet
+    const lignesSuivi = [];
+    for (const s of suivis) {
+        lignesSuivi.push({
+            utilisateur_id: s[0],
+            oeuvre_id: s[1],
+            progression: s[2],
+            statut_lecture: s[3],
+            note_perso: s[4],
+            favori: s[5],
+        });
+    }
+
+    // On insère tout. L'ordre compte : il faut les créateurs avant les oeuvres, les oeuvres avant les suivis, etc.
+    // batch = tout ou rien : si une insertion plante, rien n'est gardé
     await db.batch([
         db.insert(createurTable).values(createurs),
         db.insert(franchiseTable).values(franchises),
         db.insert(genreTable).values(genres),
         db.insert(oeuvreTable).values(oeuvres),
-        // [1, [1, 2]] -> { oeuvre_id: 1, genre_id: 1 }, { oeuvre_id: 1, genre_id: 2 }
-        db.insert(oeuvreGenreTable).values(
-            genresParOeuvre.flatMap(([oeuvre_id, ids]) => ids.map((genre_id) => ({ oeuvre_id, genre_id })))
-        ),
-        db.insert(utilisateurTable).values(
-            pseudos.map((pseudo, i) => ({
-                id: i + 1,
-                pseudo,
-                email: `${pseudo}@example.com`,
-                mot_de_passe: hacherMotDePasse(MOT_DE_PASSE_TEST),
-            }))
-        ),
-        db.insert(suiviTable).values(
-            suivis.map(([utilisateur_id, oeuvre_id, progression, statut_lecture, note_perso, favori]) => ({
-                utilisateur_id, oeuvre_id, progression, statut_lecture, note_perso, favori,
-            }))
-        ),
+        db.insert(oeuvreGenreTable).values(liensGenres),
+        db.insert(utilisateurTable).values(utilisateurs),
+        db.insert(suiviTable).values(lignesSuivi),
     ]);
 
     console.log("Seed terminé");

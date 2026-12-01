@@ -14,7 +14,10 @@ app.use(express.json());
 // public/css/style.css -> /css/style.css
 app.use(express.static(path.join(__dirname, "public")));
 
-const page = (dossier, fichier) => path.join(__dirname, "pages", dossier, fichier);
+// Donne le chemin d'un fichier HTML : page("Catalogue", "Catalogue.html") -> .../pages/Catalogue/Catalogue.html
+function page(dossier, fichier) {
+    return path.join(__dirname, "pages", dossier, fichier);
+}
 
 // Les pages renvoient juste le HTML, leur JS va chercher les données via /api/...
 
@@ -50,85 +53,92 @@ app.get("/franchise", (req, res) => {
 // Les 5 oeuvres avec le plus de votes "À la une"
 app.get("/api/accueil", async (req, res) => {
     const aLaUne = await db
-        .select({
-            id: oeuvreTable.id,
-            titre: oeuvreTable.titre,
-            type: oeuvreTable.type,
-            image_url: oeuvreTable.image_url,
-            mis_en_avant: oeuvreTable.mis_en_avant,
-        })
+        .select()
         .from(oeuvreTable)
         .where(gt(oeuvreTable.mis_en_avant, 0))
         .orderBy(desc(oeuvreTable.mis_en_avant))
         .limit(5);
-    res.json({ aLaUne });
+
+    res.json({ aLaUne: aLaUne });
 });
 
-// "IS NULL" en premier = les oeuvres sans note / sans année vont à la fin
-const TRIS = {
-    titre: [asc(oeuvreTable.titre), asc(oeuvreTable.type)],
-    note: [sql`${oeuvreTable.note_moyenne} IS NULL`, desc(oeuvreTable.note_moyenne)],
-    annee: [sql`${oeuvreTable.annee_sortie} IS NULL`, desc(oeuvreTable.annee_sortie)],
-};
-
-// Catalogue
-// ex : /api/catalogue?q=naruto&type=anime&genre=1&statut=terminé&tri=note
+// Catalogue : toutes les oeuvres, avec les filtres choisis sur la page
+// Exemple : /api/catalogue?q=naruto&type=anime&genre=1&statut=terminé&tri=note
 app.get("/api/catalogue", async (req, res) => {
-    const { q, type, genre, statut, tri } = req.query;
+    const q = req.query.q;
+    const type = req.query.type;
+    const genre = req.query.genre;
+    const statut = req.query.statut;
+    const tri = req.query.tri;
 
-    // Une condition par filtre rempli
+    // On ajoute une condition pour chaque filtre rempli
     const conditions = [];
-    if (q) conditions.push(like(oeuvreTable.titre, `%${q}%`));
-    if (type) conditions.push(eq(oeuvreTable.type, type));
-    if (statut) conditions.push(eq(oeuvreTable.statut, statut));
+    if (q) {
+        conditions.push(like(oeuvreTable.titre, "%" + q + "%")); // le titre contient le texte
+    }
+    if (type) {
+        conditions.push(eq(oeuvreTable.type, type));
+    }
+    if (statut) {
+        conditions.push(eq(oeuvreTable.statut, statut));
+    }
     if (genre) {
-        // Le genre est dans la table de liaison OeuvreGenre : on garde les oeuvres dont l'id y est
-        const avecCeGenre = db
-            .select({ id: oeuvreGenreTable.oeuvre_id })
-            .from(oeuvreGenreTable)
-            .where(eq(oeuvreGenreTable.genre_id, Number(genre)));
-        conditions.push(inArray(oeuvreTable.id, avecCeGenre));
+        // Les genres sont dans la table OeuvreGenre : on cherche d'abord les oeuvres qui ont ce genre
+        const liens = await db.select().from(oeuvreGenreTable).where(eq(oeuvreGenreTable.genre_id, Number(genre)));
+        const ids = [];
+        for (const lien of liens) {
+            ids.push(lien.oeuvre_id);
+        }
+        conditions.push(inArray(oeuvreTable.id, ids));
     }
 
-    const oeuvres = await db
-        .select({
-            id: oeuvreTable.id,
-            titre: oeuvreTable.titre,
-            type: oeuvreTable.type,
-            image_url: oeuvreTable.image_url,
-            annee_sortie: oeuvreTable.annee_sortie,
-            note_moyenne: oeuvreTable.note_moyenne,
-        })
-        .from(oeuvreTable)
-        .where(and(...conditions)) // sans condition = toutes les oeuvres
-        .orderBy(...(TRIS[tri] ?? TRIS.titre));
+    // Ordre d'affichage (par titre si rien n'est choisi)
+    let ordre = asc(oeuvreTable.titre);
+    if (tri === "note") {
+        ordre = desc(oeuvreTable.note_moyenne);
+    }
+    if (tri === "annee") {
+        ordre = desc(oeuvreTable.annee_sortie);
+    }
 
-    // Pour remplir le menu des genres de la page
+    // and(...conditions) = toutes les conditions doivent être vraies (sans condition = toutes les oeuvres)
+    const oeuvres = await db.select().from(oeuvreTable).where(and(...conditions)).orderBy(ordre);
+
+    // Tous les genres, pour remplir le menu de la page
     const genres = await db.select().from(genreTable).orderBy(asc(genreTable.nom));
 
-    res.json({ oeuvres, genres });
+    res.json({ oeuvres: oeuvres, genres: genres });
 });
 
-// Une oeuvre avec son créateur, sa franchise, ses genres et les autres oeuvres de la franchise
+// Une oeuvre avec son créateur, sa franchise, ses genres et les autres oeuvres de la même franchise
 app.get("/api/oeuvres/:id", async (req, res) => {
     const id = Number(req.params.id);
-    const [oeuvre] = await db.select().from(oeuvreTable).where(eq(oeuvreTable.id, id));
-    if (!oeuvre) return res.status(404).json({ erreur: "Oeuvre introuvable" });
 
-    const [createur] = await db.select().from(createurTable).where(eq(createurTable.id, oeuvre.createur_id));
+    // select renvoie toujours une liste, on prend le 1er élément
+    const resultat = await db.select().from(oeuvreTable).where(eq(oeuvreTable.id, id));
+    const oeuvre = resultat[0];
+    if (!oeuvre) {
+        return res.status(404).json({ erreur: "Oeuvre introuvable" });
+    }
 
+    const createurs = await db.select().from(createurTable).where(eq(createurTable.id, oeuvre.createur_id));
+    const createur = createurs[0];
+
+    // La franchise peut être vide
     let franchise = null;
     let memeFranchise = [];
     if (oeuvre.franchise_id) {
-        [franchise] = await db.select().from(franchiseTable).where(eq(franchiseTable.id, oeuvre.franchise_id));
-        // Même franchise mais pas l'oeuvre elle-même
+        const franchises = await db.select().from(franchiseTable).where(eq(franchiseTable.id, oeuvre.franchise_id));
+        franchise = franchises[0];
+
+        // Les oeuvres de la même franchise, sauf celle qu'on regarde (ne = "pas égal")
         memeFranchise = await db
-            .select({ id: oeuvreTable.id, titre: oeuvreTable.titre, type: oeuvreTable.type, image_url: oeuvreTable.image_url })
+            .select()
             .from(oeuvreTable)
             .where(and(eq(oeuvreTable.franchise_id, oeuvre.franchise_id), ne(oeuvreTable.id, id)));
     }
 
-    // Jointure OeuvreGenre -> Genre pour avoir les noms des genres
+    // Les genres : on relie OeuvreGenre à Genre pour avoir leurs noms
     const genres = await db
         .select({ id: genreTable.id, nom: genreTable.nom })
         .from(oeuvreGenreTable)
@@ -136,7 +146,13 @@ app.get("/api/oeuvres/:id", async (req, res) => {
         .where(eq(oeuvreGenreTable.oeuvre_id, id))
         .orderBy(asc(genreTable.nom));
 
-    res.json({ oeuvre, createur, franchise, genres, memeFranchise });
+    res.json({
+        oeuvre: oeuvre,
+        createur: createur,
+        franchise: franchise,
+        genres: genres,
+        memeFranchise: memeFranchise,
+    });
 });
 
 async function demarrer() {
@@ -144,7 +160,7 @@ async function demarrer() {
     await db.run(sql`PRAGMA foreign_keys = ON`);
     await seed();
     app.listen(PORT, () => {
-        console.log(`Server is running on http://localhost:${PORT}`);
+        console.log("Serveur lancé sur http://localhost:" + PORT);
     });
 }
 
