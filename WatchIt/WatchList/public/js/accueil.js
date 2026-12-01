@@ -50,20 +50,21 @@ async function chargerAccueil() {
     }
 
     try {
+        zone_consommation.innerHTML = "salut";
         const reponseOeuvreAVoir = await fetch("/api/accueilAConsommer");
         const donneesAVoir = await reponseOeuvreAVoir.json();
-        const oeuvresAVoir = donneesAVoir.accueilConsommation;
+        const oeuvresAVoir = donneesAVoir.aConsommer;
 
         if (oeuvresAVoir.length === 0 ) {
             zone_consommation.innerHTML = '<p class="message">Aucune oeuvre mise en avant pour le moment.</p>';
             return;
         }
 
-        for (const oeuvresAVoir of oeuvres) {
-            zone_consommation.append(creerCarte(oeuvresAVoir));
+        for (const oeuvre of oeuvresAVoir) {
+            zone_consommation.append(creerCarte(oeuvre));
         }
     } catch (erreur){
-        zone_consommation.innerHTML = '<p class="message">Impossible de charger les oeuvres, réessaie plus tard.</p>';     
+        zone_consommation.innerHTML = '<p class="message"> Impossible de charger les oeuvres, réessaie plus tard.</p>';     
     }
 
 }

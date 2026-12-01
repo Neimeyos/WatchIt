@@ -63,12 +63,11 @@ app.get("/api/accueil", async (req, res) => {
 });
 
 // Les 5 oeuvres qui sont à consommer d'urgence
-app.get("/api/accueilConsommation", async (req, res) => {
+app.get("/api/accueilAConsommer", async (req, res) => {
     const aConsommer = await db
         .select()
         .from(oeuvreTable)
-        .where(gt(oeuvreTable.a_consommer, 0))
-        .orderBy(desc(oeuvreTable.a_consommer))
+        .where(eq(oeuvreTable.a_consommer, 0))
         .limit(5);
 
     res.json({ aConsommer: aConsommer });
