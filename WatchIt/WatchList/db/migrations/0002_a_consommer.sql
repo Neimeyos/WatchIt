@@ -1,0 +1,1 @@
+ALTER TABLE `Oeuvre` ADD `a_consommer` integer DEFAULT 0 NOT NULL;
