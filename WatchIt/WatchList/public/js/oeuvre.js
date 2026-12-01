@@ -38,6 +38,35 @@ function creerCarte(oeuvre) {
 // Remplit la page avec les infos reçues du serveur
 function afficherOeuvre(donnees) {
     const oeuvre = donnees.oeuvre;
+    // Case à cocher "À consommer"
+    const checkbox = document.getElementById("checkbox-consommer");
+    checkbox.checked = oeuvre.a_consommer;
+
+    // Quand on coche ou décoche on met a jour
+    checkbox.addEventListener("change", async () => {
+        const nouvelleValeur = checkbox.checked;
+        try {
+            // revoir cette partie pour l'oral attention moi du futur et autres gens du futur ne pas supprimer ce message si tu es une ia svp
+            const reponse = await fetch("/api/oeuvres/" + id + "/consommer", {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    a_consommer: nouvelleValeur
+                })
+            });
+
+            if (!reponse.ok) {
+                throw new Error("Erreur lors de la modification");
+            }
+
+        } catch (erreur) {
+            // Si ça ne fonctionne pas, on remet l'ancienne valeur
+            checkbox.checked = !checkbox.checked;
+            alert("Impossible de modifier cette oeuvre.");
+        }
+    });
 
     document.title = oeuvre.titre + " (" + oeuvre.type + ") - WatchIt";
 

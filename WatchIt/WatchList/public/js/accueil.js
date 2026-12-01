@@ -25,6 +25,25 @@ function creerCarte(oeuvre) {
     return carte;
 }
 
+function creerCarteAConsommer(oeuvre) {
+    const carte = document.createElement("a");
+    carte.className = "carte";
+    carte.href = "/oeuvre?id=" + oeuvre.id;
+
+    const image = document.createElement("img");
+    image.src = oeuvre.image_url;
+    image.alt = oeuvre.titre;
+
+    const titre = document.createElement("h3");
+    titre.textContent = oeuvre.titre;
+
+    const infos = document.createElement("p");
+    infos.textContent = oeuvre.type;
+
+    carte.append(image, titre, infos);
+    return carte;
+}
+
 // Fonction asyncrone qui gère de charger la page d'accueil, aka la rubrique "à la une" et "A consommer d'urgence"
 async function chargerAccueil() {
     try {
@@ -50,10 +69,11 @@ async function chargerAccueil() {
     }
 
     try {
-        zone_consommation.innerHTML = "salut";
         const reponseOeuvreAVoir = await fetch("/api/accueilAConsommer");
         const donneesAVoir = await reponseOeuvreAVoir.json();
         const oeuvresAVoir = donneesAVoir.aConsommer;
+
+        zone_consommation.innerHTML = "";
 
         if (oeuvresAVoir.length === 0 ) {
             zone_consommation.innerHTML = '<p class="message">Aucune oeuvre mise en avant pour le moment.</p>';
@@ -61,10 +81,10 @@ async function chargerAccueil() {
         }
 
         for (const oeuvre of oeuvresAVoir) {
-            zone_consommation.append(creerCarte(oeuvre));
+            zone_consommation.append(creerCarteAConsommer(oeuvre));
         }
     } catch (erreur){
-        zone_consommation.innerHTML = '<p class="message"> Impossible de charger les oeuvres, réessaie plus tard.</p>';     
+        zone_consommation.innerHTML = '<p class="message"> Impossible de charger les oeuvres, réessaie plus tard. </p>' + toString(erreur);     
     }
 
 }

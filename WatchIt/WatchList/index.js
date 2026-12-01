@@ -64,13 +64,33 @@ app.get("/api/accueil", async (req, res) => {
 
 // Les 5 oeuvres qui sont à consommer d'urgence
 app.get("/api/accueilAConsommer", async (req, res) => {
-    const aConsommer = await db
-        .select()
-        .from(oeuvreTable)
-        .where(eq(oeuvreTable.a_consommer, 0))
-        .limit(5);
+        // Modification temporaire pour tester
+        const aConsommer = await db
+            .select()
+            .from(oeuvreTable)
+            .where(eq(oeuvreTable.a_consommer, 1))
+            .limit(5);
 
-    res.json({ aConsommer: aConsommer });
+        res.json({ aConsommer });
+});
+
+// Modifier le statut "À consommer" d'une oeuvre
+app.patch("/api/oeuvres/:id/consommer", async (req, res) => {
+    const id = Number(req.params.id);
+
+    if (isNaN(id)) {
+            return res.status(400).json({ erreur: "ID invalide" });
+        }
+
+    const aConsommer = req.body.a_consommer;
+
+    // Modifier la valeur dans la base de données
+    await db
+        .update(oeuvreTable)
+        .set({ a_consommer: aConsommer })
+        .where(eq(oeuvreTable.id, id));
+
+    res.json({ succes: true, a_consommer: aConsommer });
 });
 
 // Catalogue : toutes les oeuvres, avec les filtres choisis sur la page
