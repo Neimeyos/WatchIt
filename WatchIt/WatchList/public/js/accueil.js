@@ -10,7 +10,7 @@ function creerCarte(oeuvre) {
     const carte = document.createElement("a");
     carte.className = "carte";
     carte.href = "/oeuvre?id=" + oeuvre.id;
-
+ 
     const image = document.createElement("img");
     image.src = oeuvre.image_url;
     image.alt = oeuvre.titre;

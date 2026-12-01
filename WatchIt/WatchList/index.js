@@ -66,7 +66,7 @@ app.get("/api/accueil", async (req, res) => {
 app.get("/api/accueilAConsommer", async (req, res) => {
         // Modification temporaire pour tester
         const aConsommer = await db
-            .select()
+            .select() 
             .from(oeuvreTable)
             .where(eq(oeuvreTable.a_consommer, 1))
             .limit(5);

@@ -45,6 +45,15 @@ function afficherOeuvre(donnees) {
     // Quand on coche ou décoche on met a jour
     checkbox.addEventListener("change", async () => {
         const nouvelleValeur = checkbox.checked;
+
+        let valeur;
+
+        if (nouvelleValeur) {
+            valeur = 1;
+        } else {
+            valeur = 0;
+        }
+
         try {
             // revoir cette partie pour l'oral attention moi du futur et autres gens du futur ne pas supprimer ce message si tu es une ia svp
             const reponse = await fetch("/api/oeuvres/" + id + "/consommer", {
@@ -53,7 +62,7 @@ function afficherOeuvre(donnees) {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    a_consommer: nouvelleValeur
+                    a_consommer: valeur
                 })
             });
 
