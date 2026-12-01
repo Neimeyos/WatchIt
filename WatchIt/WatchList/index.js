@@ -62,6 +62,18 @@ app.get("/api/accueil", async (req, res) => {
     res.json({ aLaUne: aLaUne });
 });
 
+// Les 5 oeuvres qui sont à consommer d'urgence
+app.get("/api/accueilConsommation", async (req, res) => {
+    const aConsommer = await db
+        .select()
+        .from(oeuvreTable)
+        .where(gt(oeuvreTable.a_consommer, 0))
+        .orderBy(desc(oeuvreTable.a_consommer))
+        .limit(5);
+
+    res.json({ aConsommer: aConsommer });
+});
+
 // Catalogue : toutes les oeuvres, avec les filtres choisis sur la page
 // Exemple : /api/catalogue?q=naruto&type=anime&genre=1&statut=terminé&tri=note
 app.get("/api/catalogue", async (req, res) => {

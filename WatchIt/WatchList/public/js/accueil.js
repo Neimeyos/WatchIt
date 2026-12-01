@@ -1,6 +1,8 @@
 // Page d'accueil : affiche les oeuvres "À la une"
 
-const zone = document.getElementById("a-la-une");
+const zone_accueil = document.getElementById("a-la-une");
+
+const zone_consommation = document.getElementById("a-consommer");
 
 // Crée la carte d'une oeuvre (image + titre + infos)
 // On utilise textContent (et pas innerHTML) pour que du texte ne puisse pas ajouter du HTML dans la page
@@ -23,25 +25,49 @@ function creerCarte(oeuvre) {
     return carte;
 }
 
+// Fonction asyncrone qui gère de charger la page d'accueil, aka la rubrique "à la une" et "A consommer d'urgence"
 async function chargerAccueil() {
     try {
+        // Ici on va récupérer le résultat de la requete SQL qui se trouve dans /api/accueil
+        // on peut retrouver le code dans index.js si vous voulez aller voir
+
         const reponse = await fetch("/api/accueil");
         const donnees = await reponse.json();
         const oeuvres = donnees.aLaUne;
 
-        zone.innerHTML = "";
+        zone_accueil.innerHTML = "";
 
-        if (oeuvres.length === 0) {
-            zone.innerHTML = '<p class="message">Aucune oeuvre mise en avant pour le moment.</p>';
+        if (oeuvres.length === 0 ) {
+            zone_accueil.innerHTML = '<p class="message">Aucune oeuvre mise en avant pour le moment.</p>';
             return;
         }
 
         for (const oeuvre of oeuvres) {
-            zone.append(creerCarte(oeuvre));
+            zone_accueil.append(creerCarte(oeuvre));
         }
     } catch (erreur) {
-        zone.innerHTML = '<p class="message">Impossible de charger les oeuvres, réessaie plus tard.</p>';
+        zone_accueil.innerHTML = '<p class="message">Impossible de charger les oeuvres, réessaie plus tard.</p>';
     }
+
+    try {
+        const reponseOeuvreAVoir = await fetch("/api/accueilAConsommer");
+        const donneesAVoir = await reponseOeuvreAVoir.json();
+        const oeuvresAVoir = donneesAVoir.accueilConsommation;
+
+        if (oeuvresAVoir.length === 0 ) {
+            zone_consommation.innerHTML = '<p class="message">Aucune oeuvre mise en avant pour le moment.</p>';
+            return;
+        }
+
+        for (const oeuvresAVoir of oeuvres) {
+            zone_consommation.append(creerCarte(oeuvresAVoir));
+        }
+    } catch (erreur){
+        zone_consommation.innerHTML = '<p class="message">Impossible de charger les oeuvres, réessaie plus tard.</p>';     
+    }
+
 }
+
+
 
 chargerAccueil();
