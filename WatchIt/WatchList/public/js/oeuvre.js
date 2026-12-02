@@ -38,10 +38,17 @@ function creerCarte(oeuvre) {
 // Remplit la page avec les infos reçues du serveur
 function afficherOeuvre(donnees) {
     const oeuvre = donnees.oeuvre;
+    const suivi = donnees.suivi;
+
+    console.log("suivi complet :", suivi, "favori :", suivi?.favori);
 
     // Case à cocher "À consommer"
     const checkbox = document.getElementById("checkbox-consommer");
     checkbox.checked = oeuvre.a_consommer;
+
+    // Case à cocher "À consommer"
+    const checkboxFavoris = document.getElementById("checkbox-favoris");
+    checkboxFavoris.checked = suivi.favori;
 
     // Quand on coche ou décoche on met a jour
     checkbox.addEventListener("change", async () => {
@@ -64,6 +71,42 @@ function afficherOeuvre(donnees) {
                 },
                 body: JSON.stringify({
                     a_consommer: valeur
+                })
+            });
+
+            if (!reponse.ok) {
+                throw new Error("Erreur lors de la modification");
+            }
+
+        } catch (erreur) {
+            // Si ça ne fonctionne pas, on remet l'ancienne valeur
+            checkboxFavoris.checked = !checkboxFavoris.checked;
+            alert("Impossible de modifier cette oeuvre.");
+        }
+    });
+
+
+        // Quand on coche ou décoche on met a jour
+    checkboxFavoris.addEventListener("change", async () => {
+        const nouvelleValeurFavoris = checkboxFavoris.checked;
+
+        let valeurFavori;
+
+        if (nouvelleValeurFavoris) {
+            valeurFavori = 1;
+        } else {
+            valeurFavori = 0;
+        }
+
+        try {
+            // revoir cette partie pour l'oral attention moi du futur et autres gens du futur ne pas supprimer ce message si tu es une ia svp
+            const reponse = await fetch("/api/oeuvres/" + id + "/favori", {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    favori: valeurFavori
                 })
             });
 
