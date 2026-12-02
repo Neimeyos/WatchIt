@@ -8,6 +8,27 @@
     </head>
     <body>
         <script src="/js/header.js"></script>
+
         <h1>Franchise</h1>
+        <p id="message" class="message">Chargement...</p>
+
+        <article id="createur" class="fiche-franchise" hidden>
+            <h1 id="nom"></h1>
+
+            <dl class="details">
+                <dt>Synopsis</dt>
+                <dd id="description-franchise"></dd>
+            </dl>
+        </article>
+
+        <section id="section-oeuvres" hidden>
+            <h2>Les oeuvres de la franchise</h2>
+            <div id="oeuvres" class="grille"></div>
+        </section>
+
     </body>
+    <script src="/js/franchise.js"></script>
 </html>
+
+<!-- nom: text("nom").notNull(),
+    description: text("description") -->

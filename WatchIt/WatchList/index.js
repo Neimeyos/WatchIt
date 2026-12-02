@@ -105,6 +105,25 @@ app.patch("/api/oeuvres/:id/consommer", async (req, res) => {
     res.json({ succes: true, a_consommer: aConsommer });
 });
 
+// Modifier le statut "À consommer" d'une oeuvre
+app.patch("/api/oeuvres/:id/favori", async (req, res) => {
+    const id = Number(req.params.id);
+
+    if (isNaN(id)) {
+            return res.status(400).json({ erreur: "ID invalide" });
+        }
+
+    const Favori = req.body.favori;
+
+    // Modifier la valeur dans la base de données
+    await db
+        .update(suiviTable)
+        .set({ favori: Favori })
+        .where(eq(suiviTable.oeuvre_id, id));
+
+    res.json({ succes: true, favori: Favori });
+});
+
 // Catalogue : toutes les oeuvres, avec les filtres choisis sur la page
 // Exemple : /api/catalogue?q=naruto&type=anime&genre=1&statut=terminé&tri=note
 app.get("/api/catalogue", async (req, res) => {
@@ -255,11 +274,13 @@ app.get("/api/oeuvres/:id", async (req, res) => {
         .where(eq(oeuvreGenreTable.oeuvre_id, id))
         .orderBy(asc(genreTable.nom));
 
-    const suivi = await db
-        .select({ id: suiviTable.oeuvre_id, favori: suiviTable.favori })
+    const suiviTab = await db
+        .select(getTableColumns(suiviTable))
         .from(suiviTable)
         .innerJoin(oeuvreTable, eq(oeuvreTable.id, suiviTable.oeuvre_id))
-        .where(eq(oeuvreTable.id, id))
+        .where(eq(suiviTable.oeuvre_id, id))
+
+    const suivi = suiviTab[0];
 
     res.json({
         oeuvre: oeuvre,
@@ -294,6 +315,37 @@ app.get("/api/createurs/:id", async (req, res) => {
         .orderBy(desc(oeuvreTable.annee_sortie));
 
     res.json({ createur: createur, oeuvres: oeuvres });
+});
+
+app.get("/api/franchise/:id", async (req, res) => {
+    const id = Number(req.params.id);
+
+    if (isNaN(id)) {
+        return res.status(400).json({ erreur: "ID invalide" });
+    }
+
+    // Récupère la franchise
+    const resultat = await db
+        .select()
+        .from(franchiseTable)
+        .where(eq(franchiseTable.id, id));
+
+    const franchise = resultat[0];
+
+    if (!franchise) {
+        return res.status(404).json({ erreur: "Franchise introuvable" });
+    }
+
+    // Récupère les œuvres associées à cette franchise
+    const oeuvres = await db
+        .select()
+        .from(oeuvreTable)
+        .where(eq(oeuvreTable.franchise_id, id));
+
+    res.json({
+        franchise: franchise,
+        oeuvres: oeuvres
+    });
 });
 
 async function demarrer() {
