@@ -3,6 +3,16 @@ body {
     margin: 0 auto;
     padding: 16px;
     max-width: 1000px;
+    background-color: #101923;
+    color: #e5eaf0;
+    }
+
+
+body > h1 {
+    color: #e8f1fa;
+    font-size: 2rem;
+    margin: 30px 0;
+    letter-spacing: 0.5px;
 }
 
 .message {
@@ -210,7 +220,63 @@ section{
     line-height: 1.5;
 }
 
-/* Page d'un créateur */
+.fiche-createur {
+background-color: #0b1622;
+border: 1px solid #1f2d3d;
+border-radius: 12px;
+padding: 24px;
+margin: 20px 0;
+box-shadow: 0 0 30px rgba(42, 8, 121, 0.2);
+}
+
 .fiche-createur h1 {
-    margin: 0 0 16px;
+margin: 0 0 20px;
+color: #ffffff;
+font-size: 1.8rem;
+}
+
+.fiche-createur .details {
+line-height: 1.6;
+}
+
+.fiche-createur .details dt {
+color: #aaa;
+font-weight: bold;
+}
+
+.fiche-createur .details dd {
+color: #ddd;
+}
+
+.fiche-franchise h1,
+.fiche-createur h1 {
+color: #dcecff;
+font-size: 1.9rem;
+margin: 0 0 25px;
+padding-bottom: 15px;
+border-bottom: 1px solid #34495e;
+}
+
+/* Informations */
+
+.details {
+gap: 12px 24px;
+}
+
+.details dt {
+color: #8daecb;
+font-weight: 600;
+}
+
+.details dd {
+color: #d5dee8;
+line-height: 1.6;
+}
+
+a {
+    color: #ffffff;
+}
+
+a:hover {
+    color: #b8d9f5;
 }
