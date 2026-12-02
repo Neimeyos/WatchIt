@@ -267,8 +267,33 @@ app.get("/api/oeuvres/:id", async (req, res) => {
         franchise: franchise,
         genres: genres,
         memeFranchise: memeFranchise,
-        suivi: suivi,
+        suivi: suivi
     });
+});
+
+// Un créateur avec toutes ses oeuvres
+app.get("/api/createurs/:id", async (req, res) => {
+    const id = Number(req.params.id);
+
+    if (isNaN(id)) {
+        return res.status(400).json({ erreur: "ID invalide" });
+    }
+
+    // select renvoie toujours une liste, on prend le 1er élément
+    const resultat = await db.select().from(createurTable).where(eq(createurTable.id, id));
+    const createur = resultat[0];
+    if (!createur) {
+        return res.status(404).json({ erreur: "Créateur introuvable" });
+    }
+
+    // Toutes les oeuvres qui ont ce créateur, de la plus récente à la plus ancienne
+    const oeuvres = await db
+        .select()
+        .from(oeuvreTable)
+        .where(eq(oeuvreTable.createur_id, id))
+        .orderBy(desc(oeuvreTable.annee_sortie));
+
+    res.json({ createur: createur, oeuvres: oeuvres });
 });
 
 async function demarrer() {

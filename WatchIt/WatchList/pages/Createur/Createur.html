@@ -8,6 +8,28 @@
     </head>
     <body>
         <script src="/js/header.js"></script>
-        <h1>Createur</h1>
+
+        <p id="message" class="message">Chargement...</p>
+
+        <!-- Caché tant que le créateur n'est pas chargé (rempli par /js/createur.js) -->
+        <article id="createur" class="fiche-createur" hidden>
+            <h1 id="nom"></h1>
+
+            <dl class="details">
+                <dt>Type</dt>
+                <dd id="type"></dd>
+                <dt>Pays</dt>
+                <dd id="pays"></dd>
+                <dt>Nombre d'oeuvres</dt>
+                <dd id="nb-oeuvres"></dd>
+            </dl>
+        </article>
+
+        <section id="section-oeuvres" hidden>
+            <h2>Ses oeuvres</h2>
+            <div id="oeuvres" class="grille"></div>
+        </section>
+
+        <script src="/js/createur.js"></script>
     </body>
 </html>

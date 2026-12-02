@@ -209,3 +209,8 @@ section{
 #description {
     line-height: 1.5;
 }
+
+/* Page d'un créateur */
+.fiche-createur h1 {
+    margin: 0 0 16px;
+}
