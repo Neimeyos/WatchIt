@@ -5,7 +5,6 @@ const liens = [
     { url: "/", texte: "Accueil" },
     { url: "/catalogue", texte: "Catalogue" },
     { url: "/ma-liste", texte: "Ma liste" },
-    { url: "/profil", texte: "Profil" },
 ];
 
 // On fabrique le HTML des liens un par un
