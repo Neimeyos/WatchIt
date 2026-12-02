@@ -20,6 +20,11 @@ body {
     text-decoration: none;
     color: inherit;
     transition: transform 0.3s ease;
+    
+    /* made by Julien D merci julien*/
+    box-shadow: 0 0 30px rgba(42, 8, 121, 0.3);
+    border-radius: 12px;
+    padding: 12px;
 }
 
 .carte img {
@@ -84,7 +89,6 @@ section{
     color: #000;
     font-weight: bold;
 }
-
 /* Page Catalogue : barre de filtres */
 .filtres {
     display: flex;
