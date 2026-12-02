@@ -19,6 +19,7 @@ body {
 .carte {
     text-decoration: none;
     color: inherit;
+    transition: transform 0.3s ease;
 }
 
 .carte img {
@@ -39,6 +40,10 @@ body {
     font-size: 0.85rem;
 }
 
+.carte:hover{
+    transform: translateY(-10px);
+}
+
 /* Header commun */
 .entete {
     display: flex;
@@ -48,7 +53,7 @@ body {
     gap: 12px;
     padding-bottom: 12px;
     margin-bottom: 16px;
-    border-bottom: 1px solid #ddd;
+    border-bottom: 1px solid grey;
 }
 
 .entete .logo {
@@ -75,11 +80,6 @@ body {
     font-weight: bold;
 }
 
-/* Un élément avec l'attribut hidden reste caché, même s'il a un display dans le CSS */
-[hidden] {
-    display: none !important;
-}
-
 /* Page Catalogue : barre de filtres */
 .filtres {
     display: flex;
@@ -97,6 +97,55 @@ body {
 .filtres input {
     flex: 1;
     min-width: 200px;
+}
+.filtres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    padding: 16px;
+    background-color: #0b1622;
+    border: 1px solid #1f2d3d;
+    border-radius: 8px;
+    color : white;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.filtres input[type="search"] {
+    flex: 1 1 220px;
+    min-width: 180px;
+    height: 40px;
+    padding: 0 14px;
+    background-color: #151f2e;
+    color: white;
+    border: 1px solid #243447;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    
+}
+
+.filtres input::placeholder {
+    color: white;
+}
+
+/* Rubriques */
+.rubrique {
+    background-color: #1e1e2e;
+    color: #ffffff;
+    border: 1px solid #383850;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.rubrique:hover{
+    background-color: #2a2a40;
+    border-color: lightblue;
+}
+
+.rubrique:focus {
+    border-color: aqua;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
 }
 
 /* Page d'une oeuvre */
