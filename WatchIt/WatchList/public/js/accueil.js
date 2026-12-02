@@ -4,7 +4,7 @@ const zone_accueil = document.getElementById("a-la-une");
 
 const zone_consommation = document.getElementById("a-consommer");
 
-const zone_favori = document.getElementById("favori");
+const zone_favori = document.getElementById("o-favori");
 
 
 // Crée la carte d'une oeuvre (image + titre + infos)
@@ -69,6 +69,26 @@ async function chargerAccueil() {
         }
     } catch (erreur) {
         zone_accueil.innerHTML = '<p class="message">Impossible de charger les oeuvres, réessaie plus tard.</p>';
+    }
+
+    try {
+        /*/api/accueilFavori */
+        const reponseOeuvreFavori = await fetch("/api/accueilFavori");
+        const donneesFavori = await reponseOeuvreFavori.json();
+        const oeuvresFavori = donneesFavori.Favori;
+
+        zone_favori.innerHTML = "";
+
+        if (oeuvresFavori.length === 0 ) {
+            zone_favori.innerHTML = '<p class="message">Aucune oeuvre mise en avant pour le moment.</p>';
+            return;
+        }
+
+        for (const oeuvre of oeuvresFavori) {
+            zone_favori.append(creerCarteAConsommer(oeuvre));
+        }
+    } catch (erreur){
+        zone_favori.innerHTML = '<p class="message"> Impossible de charger les oeuvres, réessaie plus tard. </p>' + toString(erreur);     
     }
 
     try {

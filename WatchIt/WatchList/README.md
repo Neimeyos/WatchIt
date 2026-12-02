@@ -12,21 +12,6 @@ Pour changer de port : `PORT=3000 npm start` (ou `$env:PORT=3000; npm start` sou
 
 Pour repartir d'une base neuve : arrêter le serveur, supprimer `db/database.db`, relancer `npx drizzle-kit migrate` puis `npm start`.
 
-## Comptes de test (créés par la seed)
-
-Mot de passe commun : `watchit123`
-
-    Pseudo | Email 
-
- luffy_fan | luffy_fan@example.com 
-    hokage | hokage@example.com 
-    eren_j | eren_j@example.com 
-  hunter_s | hunter_s@example.com 
-     bam25 | bam25@example.com 
-
-
-Les mots de passe sont stockés hachés (voir `services/motDePasse.js`, fonction `verifierMotDePasse` pour la connexion).
-
 ## API
 
 - `GET /api/accueil` : oeuvres "À la une" (lues dans la base).
