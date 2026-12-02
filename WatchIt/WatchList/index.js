@@ -259,7 +259,7 @@ app.get("/api/oeuvres/:id", async (req, res) => {
         .select({ id: suiviTable.oeuvre_id, favori: suiviTable.favori })
         .from(suiviTable)
         .innerJoin(oeuvreTable, eq(oeuvreTable.id, suiviTable.oeuvre_id))
-        .where(eq(oeuvreTable.oeuvre_id, id))
+        .where(eq(oeuvreTable.id, id))
 
     res.json({
         oeuvre: oeuvre,
