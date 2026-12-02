@@ -243,12 +243,19 @@ app.get("/api/oeuvres/:id", async (req, res) => {
         .where(eq(oeuvreGenreTable.oeuvre_id, id))
         .orderBy(asc(genreTable.nom));
 
+    const suivi = await db
+        .select({ id: suiviTable.oeuvre_id, favori: suiviTable.favori })
+        .from(suiviTable)
+        .innerJoin(oeuvreTable, eq(oeuvreTable.id, suiviTable.oeuvre_id))
+        .where(eq(oeuvreTable.oeuvre_id, id))
+
     res.json({
         oeuvre: oeuvre,
         createur: createur,
         franchise: franchise,
         genres: genres,
         memeFranchise: memeFranchise,
+        suivi: suivi,
     });
 });
 

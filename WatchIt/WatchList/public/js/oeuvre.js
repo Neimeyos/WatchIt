@@ -38,9 +38,13 @@ function creerCarte(oeuvre) {
 // Remplit la page avec les infos reçues du serveur
 function afficherOeuvre(donnees) {
     const oeuvre = donnees.oeuvre;
+    const suivi = donnees.suivi;
+
     // Case à cocher "À consommer"
     const checkbox = document.getElementById("checkbox-consommer");
     checkbox.checked = oeuvre.a_consommer;
+
+    const checkboxCatalogue = document.getElementById("checkbox-catalogue");
 
     // Quand on coche ou décoche on met a jour
     checkbox.addEventListener("change", async () => {
