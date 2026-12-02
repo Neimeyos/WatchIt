@@ -91,12 +91,12 @@ section{
 
 .entete nav a {
     text-decoration: none;
-    color: #444;
+    color: white;
 }
 
 .entete nav a:hover,
 .entete nav a.actif {
-    color: #000;
+    color: grey;
     font-weight: bold;
 }
 /* Page Catalogue : barre de filtres */
