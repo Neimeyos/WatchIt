@@ -74,6 +74,18 @@ app.get("/api/accueilAConsommer", async (req, res) => {
         res.json({ aConsommer });
 });
 
+app.get("/api/accueilFavori", async (req, res) => {
+    const Favori = await db
+        .select(getTableColumns(oeuvreTable))
+        .from(oeuvreTable)
+        .innerJoin(suiviTable, eq(suiviTable.oeuvre_id, oeuvreTable.id))
+        .where(eq(suiviTable.favori, 1))
+        .orderBy(oeuvreTable.titre)
+        .limit(5)
+
+    res.json({ Favori });
+})
+
 // Modifier le statut "À consommer" d'une oeuvre
 app.patch("/api/oeuvres/:id/consommer", async (req, res) => {
     const id = Number(req.params.id);
