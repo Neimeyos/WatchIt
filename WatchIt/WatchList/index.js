@@ -296,6 +296,37 @@ app.get("/api/createurs/:id", async (req, res) => {
     res.json({ createur: createur, oeuvres: oeuvres });
 });
 
+app.get("/api/franchise/:id", async (req, res) => {
+    const id = Number(req.params.id);
+
+    if (isNaN(id)) {
+        return res.status(400).json({ erreur: "ID invalide" });
+    }
+
+    // Récupère la franchise
+    const resultat = await db
+        .select()
+        .from(franchiseTable)
+        .where(eq(franchiseTable.id, id));
+
+    const franchise = resultat[0];
+
+    if (!franchise) {
+        return res.status(404).json({ erreur: "Franchise introuvable" });
+    }
+
+    // Récupère les œuvres associées à cette franchise
+    const oeuvres = await db
+        .select()
+        .from(oeuvreTable)
+        .where(eq(oeuvreTable.franchise_id, id));
+
+    res.json({
+        franchise: franchise,
+        oeuvres: oeuvres
+    });
+});
+
 async function demarrer() {
     // SQLite vérifie pas les clés étrangères si on lui demande pas
     await db.run(sql`PRAGMA foreign_keys = ON`);
