@@ -4,6 +4,9 @@ const zone_accueil = document.getElementById("a-la-une");
 
 const zone_consommation = document.getElementById("a-consommer");
 
+const zone_favori = document.getElementById("favori");
+
+
 // Crée la carte d'une oeuvre (image + titre + infos)
 // On utilise textContent (et pas innerHTML) pour que du texte ne puisse pas ajouter du HTML dans la page
 function creerCarte(oeuvre) {
