@@ -8,6 +8,19 @@ const seed = require("./db/seed");
 const app = express();
 const PORT = process.env.PORT || 8080;
 
+// Pas encore de connexion : on fait comme si l'utilisateur 1 (luffy_fan) était connecté.
+// Quand il y aura une connexion, il suffira de remplacer ce 1 par l'id de la personne connectée.
+const UTILISATEUR_ID = 1;
+
+// Cherche la ligne Suivi de l'utilisateur pour une oeuvre (null s'il ne suit pas cette oeuvre)
+async function trouverSuivi(oeuvreId) {
+    const suivis = await db
+        .select()
+        .from(suiviTable)
+        .where(and(eq(suiviTable.oeuvre_id, oeuvreId), eq(suiviTable.utilisateur_id, UTILISATEUR_ID)));
+    return suivis[0] || null;
+}
+
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
@@ -79,7 +92,8 @@ app.get("/api/accueilFavori", async (req, res) => {
         .select(getTableColumns(oeuvreTable))
         .from(oeuvreTable)
         .innerJoin(suiviTable, eq(suiviTable.oeuvre_id, oeuvreTable.id))
-        .where(eq(suiviTable.favori, 1))
+        // Seulement les favoris de l'utilisateur
+        .where(and(eq(suiviTable.favori, true), eq(suiviTable.utilisateur_id, UTILISATEUR_ID)))
         .orderBy(oeuvreTable.titre)
         .limit(5)
 
@@ -105,7 +119,7 @@ app.patch("/api/oeuvres/:id/consommer", async (req, res) => {
     res.json({ succes: true, a_consommer: aConsommer });
 });
 
-// Modifier le statut "À consommer" d'une oeuvre
+// Mettre / enlever une oeuvre des favoris de l'utilisateur
 app.patch("/api/oeuvres/:id/favori", async (req, res) => {
     const id = Number(req.params.id);
 
@@ -115,13 +129,53 @@ app.patch("/api/oeuvres/:id/favori", async (req, res) => {
 
     const Favori = req.body.favori;
 
-    // Modifier la valeur dans la base de données
-    await db
-        .update(suiviTable)
-        .set({ favori: Favori })
-        .where(eq(suiviTable.oeuvre_id, id));
+    const suivi = await trouverSuivi(id);
+    if (suivi) {
+        // L'utilisateur suit déjà l'oeuvre : on modifie seulement SA ligne
+        await db
+            .update(suiviTable)
+            .set({ favori: Favori })
+            .where(eq(suiviTable.id, suivi.id));
+    } else {
+        // Il ne la suit pas encore : on crée sa ligne (l'oeuvre arrive aussi dans "Ma liste")
+        await db
+            .insert(suiviTable)
+            .values({ utilisateur_id: UTILISATEUR_ID, oeuvre_id: id, favori: Favori });
+    }
 
     res.json({ succes: true, favori: Favori });
+});
+
+// Ajouter une oeuvre à "Ma liste" (= créer la ligne Suivi de l'utilisateur)
+app.put("/api/oeuvres/:id/suivi", async (req, res) => {
+    const id = Number(req.params.id);
+
+    if (isNaN(id)) {
+        return res.status(400).json({ erreur: "ID invalide" });
+    }
+
+    // Si elle est déjà dans sa liste, il n'y a rien à faire
+    const suivi = await trouverSuivi(id);
+    if (!suivi) {
+        await db.insert(suiviTable).values({ utilisateur_id: UTILISATEUR_ID, oeuvre_id: id });
+    }
+
+    res.json({ succes: true });
+});
+
+// Enlever une oeuvre de "Ma liste" (= supprimer la ligne Suivi de l'utilisateur, favori compris)
+app.delete("/api/oeuvres/:id/suivi", async (req, res) => {
+    const id = Number(req.params.id);
+
+    if (isNaN(id)) {
+        return res.status(400).json({ erreur: "ID invalide" });
+    }
+
+    await db
+        .delete(suiviTable)
+        .where(and(eq(suiviTable.oeuvre_id, id), eq(suiviTable.utilisateur_id, UTILISATEUR_ID)));
+
+    res.json({ succes: true });
 });
 
 // Catalogue : toutes les oeuvres, avec les filtres choisis sur la page
@@ -183,6 +237,10 @@ app.get("/api/cataloguePerso", async (req, res) => {
 
     // On ajoute une condition pour chaque filtre rempli
     const conditions = [];
+
+    // "Ma liste" = seulement les oeuvres suivies par l'utilisateur (pas celles des autres comptes)
+    conditions.push(eq(suiviTable.utilisateur_id, UTILISATEUR_ID));
+
     if (q) {
         conditions.push(like(oeuvreTable.titre, "%" + q + "%")); // le titre contient le texte
     }
@@ -192,8 +250,15 @@ app.get("/api/cataloguePerso", async (req, res) => {
     if (statut === "en cours" || statut === "terminé") {
         conditions.push(eq(oeuvreTable.statut, statut));
     }
-    if (statut === "à commencer perso" || statut === "en cours perso" || statut === "terminéPerso") {
-        conditions.push(eq(suiviTable.statut_lecture, statut));
+    // Le menu envoie "... perso", mais dans la base statut_lecture vaut "à commencer", "en cours" ou "terminé"
+    if (statut === "à commencer perso") {
+        conditions.push(eq(suiviTable.statut_lecture, "à commencer"));
+    }
+    if (statut === "en cours perso") {
+        conditions.push(eq(suiviTable.statut_lecture, "en cours"));
+    }
+    if (statut === "terminéPerso") {
+        conditions.push(eq(suiviTable.statut_lecture, "terminé"));
     }
     if (genre) {
         // Les genres sont dans la table OeuvreGenre : on cherche d'abord les oeuvres qui ont ce genre
@@ -233,9 +298,7 @@ app.get("/api/cataloguePerso", async (req, res) => {
     // Tous les genres, pour remplir le menu de la page
     const genres = await db.select().from(genreTable).orderBy(asc(genreTable.nom));
 
-    const suivi = await db.select().from(suiviTable);
-
-    res.json({ oeuvresFavori: oeuvresFavori, oeuvresAutre: oeuvresAutre, genres: genres , suivi: suivi});
+    res.json({ oeuvresFavori: oeuvresFavori, oeuvresAutre: oeuvresAutre, genres: genres });
 });
 
 // Une oeuvre avec son créateur, sa franchise, ses genres et les autres oeuvres de la même franchise
@@ -274,13 +337,8 @@ app.get("/api/oeuvres/:id", async (req, res) => {
         .where(eq(oeuvreGenreTable.oeuvre_id, id))
         .orderBy(asc(genreTable.nom));
 
-    const suiviTab = await db
-        .select(getTableColumns(suiviTable))
-        .from(suiviTable)
-        .innerJoin(oeuvreTable, eq(oeuvreTable.id, suiviTable.oeuvre_id))
-        .where(eq(suiviTable.oeuvre_id, id))
-
-    const suivi = suiviTab[0];
+    // Le suivi de l'utilisateur pour cette oeuvre (null = elle n'est pas dans sa liste)
+    const suivi = await trouverSuivi(id);
 
     res.json({
         oeuvre: oeuvre,

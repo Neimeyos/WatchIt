@@ -38,17 +38,23 @@ function creerCarte(oeuvre) {
 // Remplit la page avec les infos reçues du serveur
 function afficherOeuvre(donnees) {
     const oeuvre = donnees.oeuvre;
+    // Le suivi de l'utilisateur pour cette oeuvre : null s'il ne l'a pas dans sa liste
     const suivi = donnees.suivi;
-
-    console.log("suivi complet :", suivi, "favori :", suivi?.favori);
 
     // Case à cocher "À consommer"
     const checkbox = document.getElementById("checkbox-consommer");
     checkbox.checked = oeuvre.a_consommer;
 
-    // Case à cocher "À consommer"
+    // Cases à cocher "Ajouter au catalogue perso" et "Favoris"
+    const checkboxCatalogue = document.getElementById("checkbox-catalogue");
     const checkboxFavoris = document.getElementById("checkbox-favoris");
-    checkboxFavoris.checked = suivi.favori;
+    if (suivi) {
+        checkboxCatalogue.checked = true;
+        checkboxFavoris.checked = suivi.favori;
+    } else {
+        checkboxCatalogue.checked = false;
+        checkboxFavoris.checked = false;
+    }
 
     // Quand on coche ou décoche on met a jour
     checkbox.addEventListener("change", async () => {
@@ -80,11 +86,36 @@ function afficherOeuvre(donnees) {
 
         } catch (erreur) {
             // Si ça ne fonctionne pas, on remet l'ancienne valeur
-            checkboxFavoris.checked = !checkboxFavoris.checked;
+            checkbox.checked = !checkbox.checked;
             alert("Impossible de modifier cette oeuvre.");
         }
     });
 
+    // Quand on coche ou décoche "Ajouter au catalogue perso" : on ajoute ou on enlève l'oeuvre de "Ma liste"
+    checkboxCatalogue.addEventListener("change", async () => {
+        // PUT = ajouter, DELETE = enlever
+        let methode = "DELETE";
+        if (checkboxCatalogue.checked) {
+            methode = "PUT";
+        }
+
+        try {
+            const reponse = await fetch("/api/oeuvres/" + id + "/suivi", { method: methode });
+
+            if (!reponse.ok) {
+                throw new Error("Erreur lors de la modification");
+            }
+
+            // Enlever l'oeuvre de la liste supprime aussi son favori
+            if (!checkboxCatalogue.checked) {
+                checkboxFavoris.checked = false;
+            }
+        } catch (erreur) {
+            // Si ça ne fonctionne pas, on remet l'ancienne valeur
+            checkboxCatalogue.checked = !checkboxCatalogue.checked;
+            alert("Impossible de modifier ta liste.");
+        }
+    });
 
         // Quand on coche ou décoche on met a jour
     checkboxFavoris.addEventListener("change", async () => {
@@ -114,9 +145,14 @@ function afficherOeuvre(donnees) {
                 throw new Error("Erreur lors de la modification");
             }
 
+            // Mettre en favori ajoute aussi l'oeuvre à "Ma liste" (le serveur crée la ligne Suivi)
+            if (checkboxFavoris.checked) {
+                checkboxCatalogue.checked = true;
+            }
+
         } catch (erreur) {
             // Si ça ne fonctionne pas, on remet l'ancienne valeur
-            checkbox.checked = !checkbox.checked;
+            checkboxFavoris.checked = !checkboxFavoris.checked;
             alert("Impossible de modifier cette oeuvre.");
         }
     });
