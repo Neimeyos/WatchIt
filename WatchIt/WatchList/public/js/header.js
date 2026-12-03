@@ -4,6 +4,7 @@
 const liens = [
     { url: "/", texte: "Accueil" },
     { url: "/catalogue", texte: "Catalogue" },
+    { url: "/createurs", texte: "Créateurs" },
     { url: "/ma-liste", texte: "Ma liste" },
 ];
 

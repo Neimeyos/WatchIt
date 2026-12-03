@@ -22,6 +22,13 @@
       "when": 1796142186234,
       "tag": "0002_a_consommer",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796310170441,
+      "tag": "0003_commentaire_suivi",
+      "breakpoints": true
     }
   ]
 }

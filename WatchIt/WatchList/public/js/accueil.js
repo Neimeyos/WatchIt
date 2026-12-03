@@ -60,8 +60,7 @@ async function chargerAccueil() {
         zone_accueil.innerHTML = "";
 
         if (oeuvres.length === 0 ) {
-            zone_accueil.innerHTML = '<p class="message">Aucune oeuvre mise en avant pour le moment.</p>';
-            return;
+            zone_accueil.innerHTML = '<p class="message">Aucune oeuvre à la une pour le moment.</p>';
         }
 
         for (const oeuvre of oeuvres) {
@@ -80,15 +79,15 @@ async function chargerAccueil() {
         zone_favori.innerHTML = "";
 
         if (oeuvresFavori.length === 0 ) {
-            zone_favori.innerHTML = '<p class="message">Aucune oeuvre mise en avant pour le moment.</p>';
-            return;
+            zone_favori.innerHTML = '<p class="message">Aucun favori pour le moment.</p>';
         }
 
         for (const oeuvre of oeuvresFavori) {
             zone_favori.append(creerCarteAConsommer(oeuvre));
         }
     } catch (erreur){
-        zone_favori.innerHTML = '<p class="message"> Impossible de charger les oeuvres, réessaie plus tard. </p>' + toString(erreur);     
+        zone_favori.innerHTML = '<p class="message"> Impossible de charger les oeuvres, réessaie plus tard. </p>';
+        console.error(erreur);
     }
 
     try {
@@ -100,14 +99,14 @@ async function chargerAccueil() {
 
         if (oeuvresAVoir.length === 0 ) {
             zone_consommation.innerHTML = '<p class="message">Aucune oeuvre mise en avant pour le moment.</p>';
-            return;
         }
 
         for (const oeuvre of oeuvresAVoir) {
             zone_consommation.append(creerCarteAConsommer(oeuvre));
         }
     } catch (erreur){
-        zone_consommation.innerHTML = '<p class="message"> Impossible de charger les oeuvres, réessaie plus tard. </p>' + toString(erreur);     
+        zone_consommation.innerHTML = '<p class="message"> Impossible de charger les oeuvres, réessaie plus tard. </p>';
+        console.error(erreur);
     }
 
 }

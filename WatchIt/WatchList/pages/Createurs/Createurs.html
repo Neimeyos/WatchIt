@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Créateurs - WatchIt</title>
+        <link rel="stylesheet" href="/css/style.css" />
+    </head>
+    <body>
+        <script src="/js/header.js"></script>
+
+        <h1>Créateurs</h1>
+
+        <div class="boutons">
+            <a href="/createur/nouveau" class="bouton">+ Ajouter un créateur</a>
+        </div>
+
+        <p id="message" class="message">Chargement...</p>
+
+        <!-- Rempli par /js/createurs.js, par ordre alphabétique -->
+        <ul id="liste-createurs" class="liste-createurs"></ul>
+
+        <script src="/js/createurs.js"></script>
+    </body>
+</html>

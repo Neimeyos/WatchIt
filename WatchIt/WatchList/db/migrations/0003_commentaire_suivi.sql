@@ -1,0 +1,1 @@
+ALTER TABLE `Suivi` ADD `commentaire` text;

@@ -280,3 +280,169 @@ a {
 a:hover {
     color: #b8d9f5;
 }
+/* Page d'une oeuvre : bloc "Où j'en suis" (mêmes couleurs que la barre de filtres) */
+.progression {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 420px;
+    padding: 16px;
+    background-color: #0b1622;
+    border: 1px solid #1f2d3d;
+    border-radius: 8px;
+}
+
+.progression h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.progression p {
+    margin: 0;
+}
+
+.progression input,
+.progression textarea {
+    padding: 6px 10px;
+    font: inherit;
+    background-color: #151f2e;
+    color: white;
+    border: 1px solid #243447;
+    border-radius: 6px;
+}
+
+.progression input {
+    width: 100px;
+}
+
+.progression textarea {
+    resize: vertical;
+}
+
+.progression button {
+    align-self: flex-start;
+    padding: 8px 16px;
+    font: inherit;
+    background-color: #1e1e2e;
+    color: white;
+    border: 1px solid #383850;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.progression button:hover {
+    border-color: lightblue;
+}
+
+/* Formulaire d'une oeuvre (création / modification) */
+.formulaire {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 560px;
+    padding: 16px;
+    background-color: #0b1622;
+    border: 1px solid #1f2d3d;
+    border-radius: 8px;
+}
+
+.formulaire label {
+    margin-top: 6px;
+}
+
+.formulaire input,
+.formulaire select,
+.formulaire textarea {
+    padding: 6px 10px;
+    font: inherit;
+    background-color: #151f2e;
+    color: white;
+    border: 1px solid #243447;
+    border-radius: 6px;
+}
+
+.formulaire fieldset {
+    margin-top: 6px;
+    border: 1px solid #243447;
+    border-radius: 6px;
+}
+
+/* Les genres en grille de cases à cocher */
+.cases-genres {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 4px;
+}
+
+.formulaire label.case {
+    margin-top: 0;
+}
+
+.erreur {
+    color: #ff7b7b;
+    margin: 0;
+}
+
+/* Boutons d'action (enregistrer, modifier, supprimer) */
+.boutons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 0;
+}
+
+.formulaire button,
+.boutons button,
+.boutons a.bouton {
+    padding: 8px 16px;
+    font: inherit;
+    background-color: #1e1e2e;
+    color: white;
+    border: 1px solid #383850;
+    border-radius: 10px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.formulaire button:hover,
+.boutons button:hover,
+.boutons a.bouton:hover {
+    border-color: lightblue;
+}
+
+.boutons .bouton-danger {
+    border-color: #7a2e2e;
+}
+
+.boutons .bouton-danger:hover {
+    border-color: #ff7b7b;
+}
+
+/* Page liste des créateurs */
+.liste-createurs {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+}
+
+.liste-createurs li {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 16px;
+    background-color: #0b1622;
+    border: 1px solid #1f2d3d;
+    border-radius: 8px;
+}
+
+.liste-createurs li a {
+    font-weight: bold;
+}
+
+.liste-createurs li span {
+    color: #8a97a8;
+    font-size: 0.9rem;
+}

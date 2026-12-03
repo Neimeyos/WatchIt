@@ -157,6 +157,36 @@ function afficherOeuvre(donnees) {
         }
     });
 
+    // Bouton "Modifier" : il mène au formulaire pré-rempli
+    document.getElementById("lien-modifier").href = "/oeuvre/modifier?id=" + oeuvre.id;
+
+    // Bouton "Supprimer" : on demande confirmation avant (la suppression efface aussi les suivis)
+    document.getElementById("bouton-supprimer").addEventListener("click", async () => {
+        let question = "Supprimer « " + oeuvre.titre + " » (" + oeuvre.type + ") ?";
+        if (donnees.nbSuivis === 1) {
+            question += "\n1 utilisateur la suit : son suivi sera supprimé aussi.";
+        }
+        if (donnees.nbSuivis > 1) {
+            question += "\n" + donnees.nbSuivis + " utilisateurs la suivent : leurs suivis seront supprimés aussi.";
+        }
+
+        // confirm() renvoie false si on clique sur "Annuler"
+        if (!confirm(question)) {
+            return;
+        }
+
+        try {
+            const reponse = await fetch("/api/oeuvres/" + id, { method: "DELETE" });
+            if (!reponse.ok) {
+                throw new Error("Erreur lors de la suppression");
+            }
+            // L'oeuvre n'existe plus : on retourne au catalogue
+            window.location.href = "/catalogue";
+        } catch (erreur) {
+            alert("Impossible de supprimer cette oeuvre.");
+        }
+    });
+
     document.title = oeuvre.titre + " (" + oeuvre.type + ") - WatchIt";
 
     document.getElementById("image").src = oeuvre.image_url;
@@ -165,11 +195,14 @@ function afficherOeuvre(donnees) {
     document.getElementById("type").textContent = oeuvre.type;
 
     // Genres : "Action · Aventure · Fantasy"
-    const nomsGenres = [];
-    for (const genre of donnees.genres) {
-        nomsGenres.push(genre.nom);
+    const zoneGenres = document.getElementById("genres");
+    for (let i = 0; i < donnees.genres.length; i++) {
+        const genre = donnees.genres[i];
+        if (i > 0) {
+            zoneGenres.append(" · ");
+        }
+        zoneGenres.append(creerLien("/genre?id=" + genre.id, genre.nom));
     }
-    document.getElementById("genres").textContent = nomsGenres.join(" · ");
 
     // Créateur (toujours présent)
     const createur = donnees.createur;
@@ -215,6 +248,79 @@ function afficherOeuvre(donnees) {
     } else {
         document.getElementById("total").textContent = "Inconnu (en cours)";
     }
+
+    // ----- Bloc "Où j'en suis" : progression + commentaire de l'utilisateur -----
+    const champProgression = document.getElementById("progression");
+    const champCommentaire = document.getElementById("commentaire");
+    const statutLecture = document.getElementById("statut-lecture");
+    const messageProgression = document.getElementById("progression-message");
+
+    // "Épisode où je me suis arrêté" ou "Chapitre où je me suis arrêté"
+    let uniteSingulier = "Chapitre";
+    if (oeuvre.type === "anime") {
+        uniteSingulier = "Épisode";
+    }
+    document.getElementById("progression-label").textContent = uniteSingulier + " où je me suis arrêté";
+
+    // On ne peut pas dépasser le total (s'il est connu)
+    if (oeuvre.nb_total) {
+        champProgression.max = oeuvre.nb_total;
+        document.getElementById("progression-total").textContent = "/ " + oeuvre.nb_total + " " + unite;
+    }
+
+    // Pré-remplit le bloc avec le suivi de l'utilisateur (ou vide s'il ne suit pas l'oeuvre)
+    function remplirProgression(suiviActuel) {
+        if (suiviActuel) {
+            champProgression.value = suiviActuel.progression;
+            champCommentaire.value = suiviActuel.commentaire || "";
+            statutLecture.textContent = "Statut : " + suiviActuel.statut_lecture;
+        } else {
+            champProgression.value = 0;
+            champCommentaire.value = "";
+            statutLecture.textContent = "Pas encore dans ta liste";
+        }
+    }
+    remplirProgression(suivi);
+
+    // Si on enlève l'oeuvre de "Ma liste", sa progression est supprimée aussi : on vide le bloc
+    checkboxCatalogue.addEventListener("change", () => {
+        if (!checkboxCatalogue.checked) {
+            remplirProgression(null);
+        }
+    });
+
+    document.getElementById("form-progression").addEventListener("submit", async (evenement) => {
+        // Empêche le formulaire de recharger la page
+        evenement.preventDefault();
+
+        try {
+            const reponse = await fetch("/api/oeuvres/" + id + "/progression", {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    progression: Number(champProgression.value),
+                    commentaire: champCommentaire.value
+                })
+            });
+
+            const resultat = await reponse.json();
+
+            // 400 = le serveur a refusé la valeur (il explique pourquoi dans "erreur")
+            if (!reponse.ok) {
+                messageProgression.textContent = resultat.erreur;
+                return;
+            }
+
+            remplirProgression(resultat);
+            // Enregistrer sa progression ajoute aussi l'oeuvre à "Ma liste"
+            checkboxCatalogue.checked = true;
+            messageProgression.textContent = "Enregistré !";
+        } catch (erreur) {
+            messageProgression.textContent = "Impossible d'enregistrer, réessaie plus tard.";
+        }
+    });
 
     // Synopsis : la section est cachée au départ, on l'affiche seulement s'il y en a un
     if (oeuvre.description) {

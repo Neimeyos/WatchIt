@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Créateur - WatchIt</title>
+        <link rel="stylesheet" href="/css/style.css" />
+    </head>
+    <body>
+        <script src="/js/header.js"></script>
+
+        <!-- Le même formulaire sert pour créer et pour modifier (voir /js/formCreateur.js) -->
+        <h1 id="titre-page">Ajouter un créateur</h1>
+
+        <p id="message" class="message">Chargement...</p>
+
+        <form id="form-createur" class="formulaire" hidden>
+            <label for="nom">Nom *</label>
+            <input type="text" id="nom" name="nom" required maxlength="100" />
+
+            <label for="type">Type *</label>
+            <select id="type" name="type" required>
+                <option value="auteur">Auteur</option>
+                <option value="studio">Studio</option>
+            </select>
+
+            <label for="pays">Pays *</label>
+            <input type="text" id="pays" name="pays" required maxlength="60" />
+
+            <p class="message">Les oeuvres d'un créateur se choisissent dans le formulaire de chaque oeuvre.</p>
+
+            <p id="erreur" class="erreur"></p>
+
+            <div class="boutons">
+                <button type="submit" id="bouton-enregistrer">Créer le créateur</button>
+                <a id="lien-annuler" href="/createurs">Annuler</a>
+            </div>
+        </form>
+
+        <script src="/js/formCreateur.js"></script>
+    </body>
+</html>

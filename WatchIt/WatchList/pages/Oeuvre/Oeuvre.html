@@ -18,7 +18,11 @@
             <div class="fiche-infos">
                 <h1 id="titre"></h1>
 
-               
+                <!-- Modifier / supprimer l'oeuvre (voir /js/oeuvre.js) -->
+                <div class="boutons">
+                    <a id="lien-modifier" class="bouton" href="#">Modifier</a>
+                    <button type="button" id="bouton-supprimer" class="bouton-danger">Supprimer</button>
+                </div>
 
                 <p id="genres" class="genres"></p>
 
@@ -41,6 +45,24 @@
                     <label><input type="checkbox" id="checkbox-favoris">Ajouter aux favoris</label>
                     <label><input type="checkbox" id="checkbox-consommer">À consommer d'urgence</label>
                 </dl>
+
+                <!-- Où j'en suis : rempli et envoyé par /js/oeuvre.js -->
+                <form id="form-progression" class="progression">
+                    <h2>Où j'en suis</h2>
+                    <p id="statut-lecture" class="genres"></p>
+
+                    <label for="progression" id="progression-label">Épisode / chapitre où je me suis arrêté</label>
+                    <div>
+                        <input type="number" id="progression" min="0" required />
+                        <span id="progression-total"></span>
+                    </div>
+
+                    <label for="commentaire">Mon commentaire</label>
+                    <textarea id="commentaire" rows="3" maxlength="300" placeholder="Ex : arrêté au début de l'arc de Wano"></textarea>
+
+                    <button type="submit">Enregistrer</button>
+                    <p id="progression-message" class="message"></p>
+                </form>
             </div>
         </article>
 

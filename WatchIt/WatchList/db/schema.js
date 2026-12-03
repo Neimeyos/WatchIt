@@ -62,6 +62,7 @@ const suiviTable = sqliteTable("Suivi", {
     statut_lecture: text("statut_lecture").notNull().default("à commencer"), // "à commencer", "en cours", "terminé"
     note_perso: integer("note_perso"), // sur 10
     favori: integer("favori", { mode: "boolean" }).notNull().default(false),
+    commentaire: text("commentaire"), // petite note perso à côté de la progression, peut être vide
     date_maj: integer("date_maj", { mode: "timestamp" }).notNull().default(sql`(unixepoch())`),
 });
 

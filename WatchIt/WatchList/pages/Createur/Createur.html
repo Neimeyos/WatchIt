@@ -15,6 +15,13 @@
         <article id="createur" class="fiche-createur" hidden>
             <h1 id="nom"></h1>
 
+            <!-- Modifier / supprimer le créateur (voir /js/createur.js) -->
+            <div class="boutons">
+                <a id="lien-modifier" class="bouton" href="#">Modifier</a>
+                <button type="button" id="bouton-supprimer" class="bouton-danger">Supprimer</button>
+            </div>
+            <p id="erreur-suppression" class="erreur"></p>
+
             <dl class="details">
                 <dt>Type</dt>
                 <dd id="type"></dd>

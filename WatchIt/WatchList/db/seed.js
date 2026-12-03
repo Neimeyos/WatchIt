@@ -79,7 +79,7 @@ const oeuvres = [
         id: 5, type: "anime", titre: "Naruto Shippuden",
         description: "Deux ans et demi plus tard, Naruto revient à Konoha alors que l'organisation Akatsuki se rapproche de son but.",
         image_url: "https://cdn.myanimelist.net/images/anime/1565/111305l.jpg",
-        nb_total: 500, statut: "terminé", annee_sortie: 2007, note_moyenne: 8.29, a_consommer: 0, mis_en_avant: 0,
+        nb_total: 500, statut: "terminé", annee_sortie: 2007, note_moyenne: 8.29, a_consommer: 1, mis_en_avant: 0,
         createur_id: 7, franchise_id: 2,
     },
     {
@@ -114,7 +114,7 @@ const oeuvres = [
         id: 10, type: "anime", titre: "Solo Leveling Saison 2 : Arise from the Shadow",
         description: "Jin-Woo devient de plus en plus puissant, mais garder ses pouvoirs secrets devient difficile face aux incidents qui se multiplient.",
         image_url: "https://cdn.myanimelist.net/images/anime/1448/147351l.jpg",
-        nb_total: 13, statut: "terminé", annee_sortie: 2025, note_moyenne: 8.49, a_consommer: 0, mis_en_avant: 0,
+        nb_total: 13, statut: "terminé", annee_sortie: 2025, note_moyenne: 8.49, a_consommer: 1, mis_en_avant: 0,
         createur_id: 9, franchise_id: 4,
     },
     {
@@ -128,7 +128,7 @@ const oeuvres = [
         id: 12, type: "anime", titre: "Tower of God",
         description: "Bam pénètre dans la Tour et doit réussir une série d'épreuves dangereuses pour monter les étages et retrouver Rachel.",
         image_url: "https://cdn.myanimelist.net/images/anime/1702/106229l.jpg",
-        nb_total: 13, statut: "terminé", annee_sortie: 2020, note_moyenne: 7.55, a_consommer: 0, mis_en_avant: 0,
+        nb_total: 13, statut: "terminé", annee_sortie: 2020, note_moyenne: 7.55, a_consommer: 1, mis_en_avant: 0,
         createur_id: 10, franchise_id: 5,
     },
 ];
